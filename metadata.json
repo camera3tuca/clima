@@ -1,0 +1,6 @@
+{
+  "name": "Clima & Radar PRO",
+  "description": "Aplicativo meteorológico profissional com previsão em tempo real, satélite orbital, radar Doppler e alertas inteligentes.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
