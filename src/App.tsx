@@ -22,6 +22,7 @@ import { WhatsAppModal } from './components/WhatsAppModal';
 import { ApiSettingsModal } from './components/ApiSettingsModal';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
+import { ApkExportModal } from './components/ApkExportModal';
 import { MobileNavBar, MobileTab } from './components/MobileNavBar';
 import { InstallPwaPrompt } from './components/InstallPwaPrompt';
 import { RefreshCw, AlertTriangle, ShieldCheck, Crown } from 'lucide-react';
@@ -58,6 +59,7 @@ export const App: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
+  const [isApkModalOpen, setIsApkModalOpen] = useState(false);
 
   const apiKey = getStoredApiKey();
 
@@ -156,6 +158,7 @@ export const App: React.FC = () => {
         lastUpdated={lastUpdated}
         isProUser={isProUser}
         onOpenProModal={() => setIsProModalOpen(true)}
+        onOpenApkModal={() => setIsApkModalOpen(true)}
       />
 
       {/* Main Content */}
@@ -291,6 +294,12 @@ export const App: React.FC = () => {
       <PrivacyPolicyModal
         isOpen={isPrivacyModalOpen}
         onClose={() => setIsPrivacyModalOpen(false)}
+      />
+
+      {/* APK & Google Play Assistant Modal */}
+      <ApkExportModal
+        isOpen={isApkModalOpen}
+        onClose={() => setIsApkModalOpen(false)}
       />
     </div>
   );

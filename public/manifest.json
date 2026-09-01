@@ -1,8 +1,10 @@
 {
+  "id": "com.sciencebit.climaradarpro",
   "name": "Clima & Radar PRO",
-  "short_name": "ClimaPRO",
+  "short_name": "Clima & Radar PRO",
   "description": "Previsão do tempo em tempo real, satélite orbital, radar meteorológico Doppler e alertas inteligentes.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#090d16",
   "theme_color": "#0284c7",
@@ -21,6 +23,40 @@
       "purpose": "any maskable"
     }
   ],
+  "screenshots": [
+    {
+      "src": "/screenshot-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Clima e Satélite ao Vivo"
+    },
+    {
+      "src": "/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Painel Meteorológico Completo"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Satélite & Radar",
+      "short_name": "Radar",
+      "description": "Abrir mapa de satélite e radar Doppler",
+      "url": "/?tab=satellite",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Gráficos de Chuva",
+      "short_name": "Gráficos",
+      "description": "Ver previsão e probabilidade de chuva",
+      "url": "/?tab=charts",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
   "categories": ["weather", "utilities", "productivity"],
-  "lang": "pt-BR"
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "prefer_related_applications": false
 }

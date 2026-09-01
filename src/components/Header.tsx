@@ -9,7 +9,8 @@ import {
   AlertTriangle, 
   Check,
   Globe,
-  Crown
+  Crown,
+  Smartphone
 } from 'lucide-react';
 import { WeatherLocation } from '../types/weather';
 import { searchLocation } from '../services/weatherService';
@@ -29,6 +30,7 @@ interface HeaderProps {
   lastUpdated: Date | null;
   isProUser: boolean;
   onOpenProModal: () => void;
+  onOpenApkModal?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -46,6 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
   lastUpdated,
   isProUser,
   onOpenProModal,
+  onOpenApkModal,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState<WeatherLocation[]>([]);
@@ -119,6 +122,16 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Mobile Actions */}
           <div className="flex md:hidden items-center gap-1.5">
+            {onOpenApkModal && (
+              <button
+                id="mobile-apk-btn"
+                onClick={onOpenApkModal}
+                title="Gerar APK / Play Store"
+                className="p-2 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 transition-colors"
+              >
+                <Smartphone className="w-4 h-4" />
+              </button>
+            )}
             <button
               id="mobile-pro-btn"
               onClick={onOpenProModal}
@@ -227,6 +240,18 @@ export const Header: React.FC<HeaderProps> = ({
             <Crown className="w-3.5 h-3.5" />
             <span>{isProUser ? 'PRO Ativo' : 'Seja PRO'}</span>
           </button>
+
+          {/* APK & Google Play Assistant */}
+          {onOpenApkModal && (
+            <button
+              id="apk-export-btn"
+              onClick={onOpenApkModal}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 font-semibold text-xs transition-all shadow-sm"
+            >
+              <Smartphone className="w-3.5 h-3.5 text-sky-400" />
+              <span>Gerar APK & Ícone</span>
+            </button>
+          )}
 
           {/* WhatsApp Report Generator */}
           <button
