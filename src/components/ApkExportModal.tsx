@@ -1,12 +1,14 @@
 import React from 'react';
 import { X, Download, Smartphone, Check, Sparkles, AlertCircle, Copy, Image as ImageIcon } from 'lucide-react';
+import { ScienceBitLogo } from './ScienceBitLogo';
 import { 
   ICON_512_BASE64, 
   FEATURE_GRAPHIC_BASE64, 
   SCREENSHOT_1_BASE64, 
   SCREENSHOT_2_BASE64,
   SCREENSHOT_3_BASE64,
-  SCREENSHOT_4_BASE64
+  SCREENSHOT_4_BASE64,
+  SCIENCEBIT_LOGO_BASE64
 } from '../lib/iconData';
 
 interface ApkExportModalProps {
@@ -45,14 +47,17 @@ export const ApkExportModal: React.FC<ApkExportModalProps> = ({ isOpen, onClose 
               🌦️
             </div>
             <div>
-              <h3 className="font-bold text-lg text-slate-100 flex items-center gap-2">
-                Publicar no Google Play
-                <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <div className="flex items-center gap-2 mb-1">
+                <ScienceBitLogo theme="dark" size="sm" />
+                <span className="text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                   Pronto
                 </span>
+              </div>
+              <h3 className="font-bold text-base text-slate-100">
+                Publicar no Google Play
               </h3>
               <p className="text-xs text-slate-400">
-                Imagens e recursos obrigatórios para a Play Store
+                Imagens, logo oficial e recursos da Play Store
               </p>
             </div>
           </div>
@@ -67,6 +72,34 @@ export const ApkExportModal: React.FC<ApkExportModalProps> = ({ isOpen, onClose 
 
         {/* Content */}
         <div className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+          {/* Item 0: Projeto Completo Capacitor / Android Studio */}
+          <div className="p-4 rounded-xl bg-gradient-to-r from-indigo-950/40 via-slate-800 to-sky-950/40 border border-sky-500/40 flex items-center justify-between gap-3 shadow-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-2xl shrink-0">
+                ⚡
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h4 className="font-bold text-sm text-sky-200">Projeto Android Studio (Capacitor)</h4>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                    v1.0.1 (10001)
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300">
+                  Código-fonte nativo Android pronto: abra direto no Android Studio e gere o AAB/APK assinado.
+                </p>
+              </div>
+            </div>
+            <a
+              href="/clima-radar-pro-android-studio.zip"
+              download="clima-radar-pro-android-studio.zip"
+              className="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-sky-500/25 transition-all shrink-0"
+            >
+              <Download className="w-4 h-4" />
+              <span>Baixar Projeto</span>
+            </a>
+          </div>
+
           {/* Item 1: Ícone */}
           <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -111,11 +144,31 @@ export const ApkExportModal: React.FC<ApkExportModalProps> = ({ isOpen, onClose 
             </button>
           </div>
 
-          {/* Item 3: Capturas de Tela (Screenshots) */}
+          {/* Item 3: Logomarca Oficial ScienceBit */}
+          <div className="p-3.5 rounded-xl bg-slate-800/80 border border-sky-500/30 bg-sky-950/10 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-slate-900 border border-slate-700/80 shadow-md flex items-center justify-center">
+                <ScienceBitLogo theme="dark" size="md" />
+              </div>
+              <div>
+                <h4 className="font-bold text-sm text-sky-200">3. Logomarca Oficial ScienceBit</h4>
+                <p className="text-xs text-slate-400">PNG transparente de alta definição</p>
+              </div>
+            </div>
+            <button
+              onClick={() => handleDownloadFile(SCIENCEBIT_LOGO_BASE64, 'sciencebit-logo.png')}
+              className="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-sky-500/20 transition-all cursor-pointer shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Baixar Logo</span>
+            </button>
+          </div>
+
+          {/* Item 4: Capturas de Tela (Screenshots) */}
           <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/60 space-y-2.5">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-bold text-sm text-slate-100">3. Capturas de Tela do Celular</h4>
+                <h4 className="font-bold text-sm text-slate-100">4. Capturas de Tela do Celular</h4>
                 <p className="text-xs text-slate-400">Screenshots (1080x1920) exigidas na Play Store</p>
               </div>
             </div>

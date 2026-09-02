@@ -25,6 +25,7 @@ import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
 import { ApkExportModal } from './components/ApkExportModal';
 import { MobileNavBar, MobileTab } from './components/MobileNavBar';
 import { InstallPwaPrompt } from './components/InstallPwaPrompt';
+import { ScienceBitLogo } from './components/ScienceBitLogo';
 import { RefreshCw, AlertTriangle, ShieldCheck, Crown } from 'lucide-react';
 
 const INITIAL_LOCATION: WeatherLocation = {
@@ -232,19 +233,26 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-900/60 py-6 px-4 text-center text-xs text-slate-400 mt-auto">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span>🌦️ <strong>Clima & Radar PRO</strong> • Versão 2.4 (Android Ready)</span>
-            <button
-              onClick={() => setIsPrivacyModalOpen(true)}
-              className="text-slate-400 hover:text-sky-400 underline ml-2 flex items-center gap-1"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Privacidade & Termos</span>
-            </button>
+      <footer className="border-t border-slate-800/80 bg-slate-900/60 py-6 px-4 text-xs text-slate-400 mt-auto">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+            <div className="flex items-center gap-2">
+              <span>🌦️ <strong>Clima & Radar PRO</strong> • Versão 2.4</span>
+              <button
+                onClick={() => setIsPrivacyModalOpen(true)}
+                className="text-slate-400 hover:text-sky-400 underline ml-2 flex items-center gap-1"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Privacidade & Termos</span>
+              </button>
+            </div>
+            <div className="hidden sm:block text-slate-700">•</div>
+            <div className="flex items-center gap-2">
+              <span className="text-slate-500">Desenvolvido por:</span>
+              <ScienceBitLogo theme="dark" size="sm" />
+            </div>
           </div>
-          <div className="text-slate-400">
+          <div className="text-slate-500 text-xs">
             {lastUpdated
               ? `Última sincronização: ${lastUpdated.toLocaleDateString('pt-BR')} às ${lastUpdated.toLocaleTimeString('pt-BR')}`
               : 'Sincronizando...'}

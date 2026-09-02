@@ -365,6 +365,12 @@ const ss1Base64 = fs.readFileSync('public/screenshot-1.png').toString('base64');
 const ss2Base64 = fs.readFileSync('public/screenshot-2.png').toString('base64');
 const ss3Base64 = fs.readFileSync('public/screenshot-3.png').toString('base64');
 const ss4Base64 = fs.readFileSync('public/screenshot-4.png').toString('base64');
+const scienceBitLogoBase64 = fs.existsSync('public/sciencebit-logo.png') 
+  ? fs.readFileSync('public/sciencebit-logo.png').toString('base64') 
+  : '';
+const scienceBitLogoWhiteBase64 = fs.existsSync('public/sciencebit-logo-white.png') 
+  ? fs.readFileSync('public/sciencebit-logo-white.png').toString('base64') 
+  : '';
 
 const content = `export const ICON_512_BASE64 = "data:image/png;base64,${iconBase64}";
 export const FEATURE_GRAPHIC_BASE64 = "data:image/png;base64,${featureGraphicBase64}";
@@ -372,6 +378,8 @@ export const SCREENSHOT_1_BASE64 = "data:image/png;base64,${ss1Base64}";
 export const SCREENSHOT_2_BASE64 = "data:image/png;base64,${ss2Base64}";
 export const SCREENSHOT_3_BASE64 = "data:image/png;base64,${ss3Base64}";
 export const SCREENSHOT_4_BASE64 = "data:image/png;base64,${ss4Base64}";
+export const SCIENCEBIT_LOGO_BASE64 = "data:image/png;base64,${scienceBitLogoBase64}";
+export const SCIENCEBIT_LOGO_WHITE_BASE64 = "data:image/png;base64,${scienceBitLogoWhiteBase64}";
 `;
 
 const libDir = path.join(__dirname, '..', 'src', 'lib');

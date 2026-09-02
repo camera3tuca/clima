@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { WeatherLocation } from '../types/weather';
 import { searchLocation } from '../services/weatherService';
+import { ScienceBitLogo } from './ScienceBitLogo';
 
 interface HeaderProps {
   currentLocation: WeatherLocation;
@@ -106,6 +107,9 @@ export const Header: React.FC<HeaderProps> = ({
                     PRO
                   </span>
                 </h1>
+                <div className="hidden sm:flex items-center pl-2.5 border-l border-slate-700/80">
+                  <ScienceBitLogo theme="dark" size="sm" />
+                </div>
               </div>
               <div className="flex items-center gap-1.5 text-xs text-slate-400">
                 <MapPin className="w-3.5 h-3.5 text-sky-400 shrink-0" />
@@ -116,6 +120,10 @@ export const Header: React.FC<HeaderProps> = ({
                 {currentLocation.country && (
                   <span className="text-slate-400">({currentLocation.country})</span>
                 )}
+                <span className="sm:hidden text-slate-600">•</span>
+                <span className="sm:hidden text-[10px] text-sky-400 font-bold tracking-wider">
+                  SCIENCEBIT
+                </span>
               </div>
             </div>
           </div>

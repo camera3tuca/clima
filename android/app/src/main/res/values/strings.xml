@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Clima &amp; Radar PRO</string>
+    <string name="title_activity_main">Clima &amp; Radar PRO</string>
+    <string name="package_name">com.sciencebit.climaradarpro</string>
+    <string name="custom_url_scheme">com.sciencebit.climaradarpro</string>
+</resources>
