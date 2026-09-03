@@ -72,6 +72,34 @@ export const ApkExportModal: React.FC<ApkExportModalProps> = ({ isOpen, onClose 
 
         {/* Content */}
         <div className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+          {/* Card Especial: Pacote HTML5 para WebIntoApp */}
+          <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-950/50 via-slate-800 to-sky-950/40 border-2 border-emerald-500/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+            <div className="flex items-start sm:items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl shrink-0">
+                📁
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h4 className="font-bold text-sm text-emerald-200">Pacote HTML5 para WebIntoApp (Recomendado)</h4>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    Offline / Sem Erro
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  No WebIntoApp, escolha a aba <strong>&quot;HTML Files&quot;</strong> e envie este arquivo ZIP. O app roda 100% dentro do celular e nunca dá erro 404 de página fora do ar!
+                </p>
+              </div>
+            </div>
+            <a
+              href="/clima-radar-html5.zip"
+              download="clima-radar-html5.zip"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-500/25 transition-all shrink-0 cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>Baixar ZIP HTML5</span>
+            </a>
+          </div>
+
           {/* Item 0: Projeto Completo Capacitor / Android Studio */}
           <div className="p-4 rounded-xl bg-gradient-to-r from-indigo-950/40 via-slate-800 to-sky-950/40 border border-sky-500/40 flex items-center justify-between gap-3 shadow-lg">
             <div className="flex items-center gap-3">
