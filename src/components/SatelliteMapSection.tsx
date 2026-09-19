@@ -105,11 +105,11 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
   useEffect(() => {
     if (!rainViewerData) return;
 
-    if (activeLayer === 'radar') {
+    if (activeLayer === 'radar' || (activeLayer === 'owm_precipitation' && !apiKey)) {
       const allRadar = [...(rainViewerData.radar?.past || []), ...(rainViewerData.radar?.nowcast || [])];
       setFrames(allRadar);
       setCurrentFrameIndex(allRadar.length > 0 ? (rainViewerData.radar?.past?.length ? rainViewerData.radar.past.length - 1 : 0) : 0);
-    } else if (activeLayer === 'satellite_ir') {
+    } else if (activeLayer === 'satellite_ir' || (activeLayer === 'owm_clouds' && !apiKey)) {
       const allSat = rainViewerData.satellite?.infrared || [];
       setFrames(allSat);
       setCurrentFrameIndex(allSat.length > 0 ? allSat.length - 1 : 0);
@@ -117,7 +117,7 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
       setFrames([]);
       setIsPlaying(false);
     }
-  }, [activeLayer, rainViewerData]);
+  }, [activeLayer, rainViewerData, apiKey]);
 
   // Initialize Leaflet Map
   useEffect(() => {
@@ -222,13 +222,13 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
 
     let tileUrl = '';
 
-    if (activeLayer === 'satellite_ir') {
+    if (activeLayer === 'satellite_ir' || (activeLayer === 'owm_clouds' && !apiKey)) {
       if (frames.length > 0 && frames[currentFrameIndex]) {
         const frame = frames[currentFrameIndex];
         const host = rainViewerData?.host || 'https://tilecache.rainviewer.com';
         tileUrl = `${host}${frame.path}/256/{z}/{x}/{y}/0/0_0.png`;
       }
-    } else if (activeLayer === 'radar') {
+    } else if (activeLayer === 'radar' || (activeLayer === 'owm_precipitation' && !apiKey)) {
       if (frames.length > 0 && frames[currentFrameIndex]) {
         const frame = frames[currentFrameIndex];
         const host = rainViewerData?.host || 'https://tilecache.rainviewer.com';
@@ -500,7 +500,7 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
         <div ref={mapContainerRef} className="w-full h-full min-h-[420px] lg:min-h-[480px] z-0" />
 
         {/* Floating Animation Bar for Satellite & Radar */}
-        {(activeLayer === 'satellite_ir' || activeLayer === 'radar') && frames.length > 0 && (
+        {(activeLayer === 'satellite_ir' || activeLayer === 'radar' || (activeLayer === 'owm_precipitation' && !apiKey) || (activeLayer === 'owm_clouds' && !apiKey)) && frames.length > 0 && (
           <div className="absolute bottom-4 left-4 right-4 md:left-6 md:right-auto md:w-96 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 shadow-2xl z-[400] text-xs space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -518,7 +518,7 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
                 <span className="font-semibold text-slate-200">
-                  {activeLayer === 'radar' ? 'Loop do Radar' : 'Loop de Satélite'}
+                  {activeLayer === 'radar' || activeLayer === 'owm_precipitation' ? 'Loop do Radar' : 'Loop de Satélite'}
                 </span>
               </div>
 
