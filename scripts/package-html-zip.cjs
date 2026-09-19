@@ -10,6 +10,8 @@ async function createZip() {
     const items = fs.readdirSync(dirPath);
     for (const item of items) {
       if (item.endsWith('.zip') || item.endsWith('.tar.gz')) continue;
+      // Do not include Play Store promotional screenshots and feature graphics in the app runtime zip
+      if (item.startsWith('screenshot') || item.startsWith('feature-graphic')) continue;
       const fullPath = path.join(dirPath, item);
       const stat = fs.statSync(fullPath);
       if (stat.isDirectory()) {

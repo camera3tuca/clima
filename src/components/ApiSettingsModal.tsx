@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
-import { X, Key, ExternalLink, Check, AlertCircle, Trash2 } from 'lucide-react';
+import { X, Key, ExternalLink, Check, AlertCircle, Trash2, Star, HelpCircle } from 'lucide-react';
 import { getStoredApiKey, setStoredApiKey } from '../services/weatherService';
 
 interface ApiSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onKeySaved: () => void;
+  onOpenRateApp?: () => void;
+  onOpenWalkthrough?: () => void;
 }
 
 export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
   isOpen,
   onClose,
   onKeySaved,
+  onOpenRateApp,
+  onOpenWalkthrough,
 }) => {
   const [apiKey, setApiKey] = useState(getStoredApiKey());
   const [status, setStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle');
@@ -133,6 +137,47 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
               <span>{statusMsg}</span>
             </div>
           )}
+
+          {/* Rate Your App & Walkthrough Section (Recommended by Testers Community) */}
+          <div className="pt-3 border-t border-slate-700/60 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {onOpenRateApp && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenRateApp();
+                }}
+                className="p-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-200 text-xs font-semibold flex items-center gap-2.5 transition-colors text-left cursor-pointer"
+              >
+                <div className="w-7 h-7 rounded-lg bg-amber-500/20 flex items-center justify-center shrink-0">
+                  <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                </div>
+                <div>
+                  <div className="font-bold text-amber-300">Avaliar Aplicativo</div>
+                  <div className="text-[10px] text-amber-400/80">Deixe 5 estrelas no Google Play</div>
+                </div>
+              </button>
+            )}
+
+            {onOpenWalkthrough && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenWalkthrough();
+                }}
+                className="p-3 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-200 text-xs font-semibold flex items-center gap-2.5 transition-colors text-left cursor-pointer"
+              >
+                <div className="w-7 h-7 rounded-lg bg-sky-500/20 flex items-center justify-center shrink-0">
+                  <HelpCircle className="w-4 h-4 text-sky-400" />
+                </div>
+                <div>
+                  <div className="font-bold text-sky-300">Tour do Aplicativo</div>
+                  <div className="text-[10px] text-sky-400/80">Rever guia de recursos</div>
+                </div>
+              </button>
+            )}
+          </div>
 
           <div className="flex items-center justify-between pt-2">
             {apiKey && (

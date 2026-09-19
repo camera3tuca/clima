@@ -23,10 +23,12 @@ import { ApiSettingsModal } from './components/ApiSettingsModal';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
 import { ApkExportModal } from './components/ApkExportModal';
+import { WalkthroughModal } from './components/WalkthroughModal';
+import { RateAppModal } from './components/RateAppModal';
 import { MobileNavBar, MobileTab } from './components/MobileNavBar';
 import { InstallPwaPrompt } from './components/InstallPwaPrompt';
 import { ScienceBitLogo } from './components/ScienceBitLogo';
-import { RefreshCw, AlertTriangle, ShieldCheck, Crown } from 'lucide-react';
+import { RefreshCw, AlertTriangle, ShieldCheck, Crown, Star, HelpCircle } from 'lucide-react';
 
 const INITIAL_LOCATION: WeatherLocation = {
   city: 'Goiânia',
@@ -61,6 +63,8 @@ export const App: React.FC = () => {
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
   const [isApkModalOpen, setIsApkModalOpen] = useState(false);
+  const [isWalkthroughOpen, setIsWalkthroughOpen] = useState(false);
+  const [isRateAppOpen, setIsRateAppOpen] = useState(false);
 
   const apiKey = getStoredApiKey();
 
@@ -160,6 +164,8 @@ export const App: React.FC = () => {
         isProUser={isProUser}
         onOpenProModal={() => setIsProModalOpen(true)}
         onOpenApkModal={() => setIsApkModalOpen(true)}
+        onOpenRateApp={() => setIsRateAppOpen(true)}
+        onOpenWalkthrough={() => setIsWalkthroughOpen(true)}
       />
 
       {/* Main Content */}
@@ -245,6 +251,22 @@ export const App: React.FC = () => {
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Privacidade & Termos</span>
               </button>
+
+              <button
+                onClick={() => setIsRateAppOpen(true)}
+                className="text-amber-400 hover:text-amber-300 font-semibold ml-2 flex items-center gap-1 cursor-pointer"
+              >
+                <Star className="w-3.5 h-3.5 fill-amber-400" />
+                <span>Avaliar App</span>
+              </button>
+
+              <button
+                onClick={() => setIsWalkthroughOpen(true)}
+                className="text-sky-400 hover:text-sky-300 font-medium ml-2 flex items-center gap-1 cursor-pointer"
+              >
+                <HelpCircle className="w-3.5 h-3.5" />
+                <span>Tour</span>
+              </button>
             </div>
             <div className="hidden sm:block text-slate-700">•</div>
             <div className="flex items-center gap-2">
@@ -288,6 +310,8 @@ export const App: React.FC = () => {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         onKeySaved={() => loadWeatherData(currentLocation)}
+        onOpenRateApp={() => setIsRateAppOpen(true)}
+        onOpenWalkthrough={() => setIsWalkthroughOpen(true)}
       />
 
       {/* PRO Subscription Modal */}
@@ -308,6 +332,22 @@ export const App: React.FC = () => {
       <ApkExportModal
         isOpen={isApkModalOpen}
         onClose={() => setIsApkModalOpen(false)}
+      />
+
+      {/* Dynamic Walkthrough Modal */}
+      <WalkthroughModal
+        isOpen={isWalkthroughOpen}
+        onClose={() => setIsWalkthroughOpen(false)}
+        onOpenPlayStoreRating={() => {
+          setIsWalkthroughOpen(false);
+          setIsRateAppOpen(true);
+        }}
+      />
+
+      {/* Rate Your App Modal */}
+      <RateAppModal
+        isOpen={isRateAppOpen}
+        onClose={() => setIsRateAppOpen(false)}
       />
     </div>
   );
