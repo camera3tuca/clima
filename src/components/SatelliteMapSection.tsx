@@ -21,6 +21,7 @@ import {
   Sun
 } from 'lucide-react';
 import { WeatherLocation } from '../types/weather';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface SatelliteMapSectionProps {
   location: WeatherLocation;
@@ -55,6 +56,7 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
   location,
   apiKey,
 }) => {
+  const { t, formatTime } = useLanguage();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const baseTileLayerRef = useRef<L.TileLayer | null>(null);
@@ -123,61 +125,73 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
-    // Fix default marker icon issues in Leaflet with bundlers
-    delete (L.Icon.Default.prototype as any)._getIconUrl;
-    L.Icon.Default.mergeOptions({
-      iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-      iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-      shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-    });
-
-    const map = L.map(mapContainerRef.current, {
-      center: [location.latitude, location.longitude],
-      zoom: 6,
-      zoomControl: false,
-      attributionControl: false,
-    });
-
-    // Custom dark / satellite basemap
-    const baseLayer = L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      {
-        maxZoom: 18,
-        attribution: 'Esri, Maxar, Earthstar Geographics',
+    try {
+      if ((mapContainerRef.current as any)._leaflet_id) {
+        (mapContainerRef.current as any)._leaflet_id = undefined;
       }
-    ).addTo(map);
 
-    baseTileLayerRef.current = baseLayer;
+      // Fix default marker icon issues in Leaflet with bundlers
+      delete (L.Icon.Default.prototype as any)._getIconUrl;
+      L.Icon.Default.mergeOptions({
+        iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+        iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+        shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+      });
 
-    // Custom city marker
-    const customIcon = L.divIcon({
-      className: 'custom-weather-marker',
-      html: `
-        <div class="relative flex items-center justify-center">
-          <div class="w-8 h-8 rounded-full bg-sky-500/30 border-2 border-sky-400 flex items-center justify-center animate-ping absolute"></div>
-          <div class="w-7 h-7 rounded-full bg-sky-600 border-2 border-white shadow-lg flex items-center justify-center text-white text-xs font-bold z-10">
-            📍
+      const map = L.map(mapContainerRef.current, {
+        center: [location.latitude, location.longitude],
+        zoom: 6,
+        zoomControl: false,
+        attributionControl: false,
+      });
+
+      // Custom dark / satellite basemap
+      const baseLayer = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 18,
+          attribution: 'Esri, Maxar, Earthstar Geographics',
+        }
+      ).addTo(map);
+
+      baseTileLayerRef.current = baseLayer;
+
+      // Custom city marker
+      const customIcon = L.divIcon({
+        className: 'custom-weather-marker',
+        html: `
+          <div class="relative flex items-center justify-center">
+            <div class="w-8 h-8 rounded-full bg-sky-500/30 border-2 border-sky-400 flex items-center justify-center animate-ping absolute"></div>
+            <div class="w-7 h-7 rounded-full bg-sky-600 border-2 border-white shadow-lg flex items-center justify-center text-white text-xs font-bold z-10">
+              📍
+            </div>
           </div>
+        `,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+      });
+
+      const marker = L.marker([location.latitude, location.longitude], { icon: customIcon }).addTo(map);
+      marker.bindPopup(`
+        <div style="color: #0f172a; font-family: sans-serif; padding: 4px;">
+          <strong style="font-size: 14px;">${location.city}</strong><br/>
+          <span style="font-size: 12px; color: #64748b;">${location.region ? location.region + ', ' : ''}${location.country}</span>
         </div>
-      `,
-      iconSize: [28, 28],
-      iconAnchor: [14, 14],
-    });
+      `);
+      markerRef.current = marker;
 
-    const marker = L.marker([location.latitude, location.longitude], { icon: customIcon }).addTo(map);
-    marker.bindPopup(`
-      <div style="color: #0f172a; font-family: sans-serif; padding: 4px;">
-        <strong style="font-size: 14px;">${location.city}</strong><br/>
-        <span style="font-size: 12px; color: #64748b;">${location.region ? location.region + ', ' : ''}${location.country}</span>
-      </div>
-    `);
-    markerRef.current = marker;
-
-    mapInstanceRef.current = map;
+      mapInstanceRef.current = map;
+    } catch (err) {
+      console.warn('Leaflet map initialization skipped or caught:', err);
+    }
 
     return () => {
-      map.remove();
-      mapInstanceRef.current = null;
+      if (mapInstanceRef.current) {
+        try {
+          mapInstanceRef.current.remove();
+        } catch (_) {}
+        mapInstanceRef.current = null;
+      }
     };
   }, []);
 
@@ -311,10 +325,7 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
   };
 
   const currentTimestamp = frames[currentFrameIndex]?.time
-    ? new Date(frames[currentFrameIndex].time * 1000).toLocaleTimeString('pt-BR', {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
+    ? formatTime(frames[currentFrameIndex].time * 1000)
     : null;
 
   return (
@@ -332,14 +343,14 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
               <SatelliteIcon className="w-4 h-4" />
             </span>
             <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-              Imagens de Satélite & Radar Meteorológico
+              {t.satellite.title}
               <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                Ao Vivo
+                {t.satellite.nowcast}
               </span>
             </h3>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Monitoramento orbital em tempo real, nuvens infravermelhas, chuva Doppler e camadas meteorológicas
+            {t.satellite.subtitle}
           </p>
         </div>
 
@@ -349,42 +360,42 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
           <div className="flex items-center bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 text-xs">
             <button
               onClick={() => setBaseMap('satellite')}
-              className={`px-2.5 py-1 rounded-lg font-semibold transition-colors flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-lg font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                 baseMap === 'satellite'
                   ? 'bg-sky-500 text-white'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <SatelliteIcon className="w-3 h-3" />
-              <span>Satélite</span>
+              <span>{t.satellite.satelliteBase}</span>
             </button>
             <button
               onClick={() => setBaseMap('dark')}
-              className={`px-2.5 py-1 rounded-lg font-semibold transition-colors flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-lg font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                 baseMap === 'dark'
                   ? 'bg-sky-500 text-white'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <span>Escuro</span>
+              <span>{t.satellite.darkBase}</span>
             </button>
             <button
               onClick={() => setBaseMap('street')}
-              className={`px-2.5 py-1 rounded-lg font-semibold transition-colors flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-lg font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                 baseMap === 'street'
                   ? 'bg-sky-500 text-white'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <span>Ruas</span>
+              <span>{t.satellite.streetBase}</span>
             </button>
           </div>
 
           {/* Re-center button */}
           <button
             onClick={handleRecenter}
-            title="Centralizar na Cidade Atual"
-            className="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition-colors"
+            title={t.header.currentGpsLocation}
+            className="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
             <Compass className="w-4 h-4" />
           </button>
@@ -392,8 +403,8 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
           {/* Fullscreen toggle */}
           <button
             onClick={handleToggleFullscreen}
-            title={isFullscreen ? 'Sair da Tela Cheia' : 'Tela Cheia'}
-            className="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition-colors"
+            title={isFullscreen ? 'Sair' : 'Tela Cheia'}
+            className="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
@@ -403,78 +414,76 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
       {/* Layer Navigation Tabs */}
       <div className="px-4 py-2.5 bg-slate-850 border-b border-slate-700/50 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-slate-400 mr-1 font-medium hidden sm:inline">Camada:</span>
-          
           <button
             onClick={() => setActiveLayer('satellite_ir')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
               activeLayer === 'satellite_ir'
                 ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20'
                 : 'bg-slate-900/70 text-slate-300 hover:bg-slate-800 border border-slate-700/60'
             }`}
           >
             <SatelliteIcon className="w-3.5 h-3.5" />
-            <span>Nuvens Satélite (IR)</span>
+            <span>{t.satellite.satelliteIr}</span>
           </button>
 
           <button
             onClick={() => setActiveLayer('radar')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
               activeLayer === 'radar'
                 ? 'bg-teal-500 text-white shadow-md shadow-teal-500/20'
                 : 'bg-slate-900/70 text-slate-300 hover:bg-slate-800 border border-slate-700/60'
             }`}
           >
             <CloudRain className="w-3.5 h-3.5" />
-            <span>Radar Chuva (Doppler)</span>
+            <span>{t.satellite.radarRain}</span>
           </button>
 
           <button
             onClick={() => setActiveLayer('owm_clouds')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
               activeLayer === 'owm_clouds'
                 ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/20'
                 : 'bg-slate-900/70 text-slate-300 hover:bg-slate-800 border border-slate-700/60'
             }`}
           >
             <Cloud className="w-3.5 h-3.5" />
-            <span>Cobertura de Nuvens</span>
+            <span>{t.satellite.cloudsOwm}</span>
           </button>
 
           <button
             onClick={() => setActiveLayer('owm_precipitation')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
               activeLayer === 'owm_precipitation'
                 ? 'bg-blue-500 text-white shadow-md shadow-blue-500/20'
                 : 'bg-slate-900/70 text-slate-300 hover:bg-slate-800 border border-slate-700/60'
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
-            <span>Precipitação</span>
+            <span>{t.satellite.precipOwm}</span>
           </button>
 
           <button
             onClick={() => setActiveLayer('owm_temp')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
               activeLayer === 'owm_temp'
                 ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
                 : 'bg-slate-900/70 text-slate-300 hover:bg-slate-800 border border-slate-700/60'
             }`}
           >
             <Thermometer className="w-3.5 h-3.5" />
-            <span>Térmica</span>
+            <span>{t.satellite.tempOwm}</span>
           </button>
 
           <button
             onClick={() => setActiveLayer('owm_wind')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
               activeLayer === 'owm_wind'
                 ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20'
                 : 'bg-slate-900/70 text-slate-300 hover:bg-slate-800 border border-slate-700/60'
             }`}
           >
             <Wind className="w-3.5 h-3.5" />
-            <span>Vento</span>
+            <span>{t.satellite.windOwm}</span>
           </button>
         </div>
 

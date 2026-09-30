@@ -1,5 +1,6 @@
 import React from 'react';
-import { ShieldCheck, ArrowLeft, Lock, Smartphone, RefreshCw } from 'lucide-react';
+import { ShieldCheck, X } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface PrivacyPolicyModalProps {
   isOpen: boolean;
@@ -10,6 +11,8 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useLanguage();
+
   if (!isOpen) return null;
 
   return (
@@ -23,66 +26,38 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-lg text-slate-100">
-                Política de Privacidade & Termos
+                {t.privacyModal.title}
               </h3>
               <p className="text-xs text-slate-400">
-                Conformidade com Google Play Store & LGPD/GDPR
+                {t.privacyModal.lastUpdated}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200 transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors cursor-pointer"
           >
-            Fechar
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Text Content */}
         <div className="p-6 space-y-4 text-xs text-slate-300 overflow-y-auto leading-relaxed">
-          <div className="space-y-1">
-            <h4 className="font-bold text-sm text-white">1. Informações Coletadas</h4>
-            <p>
-              O aplicativo <strong>Clima & Radar PRO</strong> utiliza a localização geográfica do seu dispositivo (GPS e/ou rede) exclusivamente para consultar as condições climáticas locais em tempo real e fornecer previsões hiperlocais.
-            </p>
-          </div>
-
-          <div className="space-y-1">
-            <h4 className="font-bold text-sm text-white">2. Uso e Compartilhamento de Dados</h4>
-            <p>
-              Nenhum dado pessoal, histórico de localização ou informação de identidade é vendido, comercializado ou compartilhado com terceiros para fins de marketing. As coordenadas geográficas são transmitidas de forma anônima e segura através de conexões criptografadas (HTTPS/SSL) aos serviços meteorológicos (OpenWeatherMap / RainViewer).
-            </p>
-          </div>
-
-          <div className="space-y-1">
-            <h4 className="font-bold text-sm text-white">3. Armazenamento Local</h4>
-            <p>
-              Preferências de uso (como unidades de medida Celsius/Fahrenheit, cidades pesquisadas recentemente e estado da assinatura PRO) são armazenadas localmente no seu dispositivo através de armazenamento seguro local (LocalStorage/Preferences).
-            </p>
-          </div>
-
-          <div className="space-y-1">
-            <h4 className="font-bold text-sm text-white">4. Compras e Assinaturas (Google Play Billing)</h4>
-            <p>
-              Todas as transações de assinatura e compra única são processadas diretamente pelo sistema seguro da Google Play Store. O aplicativo não possui acesso nem armazena números de cartões de crédito ou dados bancários.
-            </p>
-          </div>
-
-          <div className="space-y-1">
-            <h4 className="font-bold text-sm text-white">5. Contato do Desenvolvedor</h4>
-            <p>
-              Para dúvidas sobre privacidade, exclusão de dados ou suporte técnico, entre em contato através do e-mail do desenvolvedor cadastrado no Google Play Console.
-            </p>
-          </div>
+          {t.privacyModal.sections.map((sec, idx) => (
+            <div key={idx} className="space-y-1">
+              <h4 className="font-bold text-sm text-white">{sec.heading}</h4>
+              <p>{sec.content}</p>
+            </div>
+          ))}
         </div>
 
         {/* Footer */}
         <div className="p-4 bg-slate-800/60 border-t border-slate-700 flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-md transition-colors"
+            className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-md transition-colors cursor-pointer"
           >
-            Entendido
+            {t.privacyModal.closeBtn}
           </button>
         </div>
       </div>

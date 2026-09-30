@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { 
   CurrentWeather, 
   ForecastResponse, 
@@ -11,7 +11,9 @@ import {
   fetchCurrentWeather, 
   fetchForecastWeather, 
   processForecastData, 
-  getStoredApiKey 
+  getStoredApiKey,
+  getStoredLastLocation,
+  getInitialWeatherData
 } from './services/weatherService';
 import { Header } from './components/Header';
 import { CurrentWeatherCard } from './components/CurrentWeatherCard';
@@ -28,7 +30,9 @@ import { RateAppModal } from './components/RateAppModal';
 import { MobileNavBar, MobileTab } from './components/MobileNavBar';
 import { InstallPwaPrompt } from './components/InstallPwaPrompt';
 import { ScienceBitLogo } from './components/ScienceBitLogo';
-import { RefreshCw, AlertTriangle, ShieldCheck, Crown, Star, HelpCircle } from 'lucide-react';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { RefreshCw, AlertTriangle, ShieldCheck, Star, HelpCircle } from 'lucide-react';
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 
 const INITIAL_LOCATION: WeatherLocation = {
   city: 'Goiânia',
@@ -39,16 +43,22 @@ const INITIAL_LOCATION: WeatherLocation = {
   success: true,
 };
 
-export const App: React.FC = () => {
-  const [currentLocation, setCurrentLocation] = useState<WeatherLocation>(INITIAL_LOCATION);
-  const [currentWeather, setCurrentWeather] = useState<CurrentWeather | null>(null);
-  const [forecastResponse, setForecastResponse] = useState<ForecastResponse | null>(null);
-  const [forecastRows, setForecastRows] = useState<ProcessedForecastRow[]>([]);
-  const [dailySummaries, setDailySummaries] = useState<DailySummary[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isMock, setIsMock] = useState<boolean>(false);
+const AppContent: React.FC = () => {
+  const { t, language, currentLanguageInfo, formatDate, formatTime } = useLanguage();
+  
+  // Use cached location or default location immediately
+  const initialLoc = getStoredLastLocation() || INITIAL_LOCATION;
+  const initialData = getInitialWeatherData(initialLoc, currentLanguageInfo.openWeatherLang, currentLanguageInfo.locale);
+
+  const [currentLocation, setCurrentLocation] = useState<WeatherLocation>(initialLoc);
+  const [currentWeather, setCurrentWeather] = useState<CurrentWeather>(initialData.current);
+  const [, setForecastResponse] = useState<ForecastResponse | null>(null);
+  const [forecastRows, setForecastRows] = useState<ProcessedForecastRow[]>(initialData.rows);
+  const [dailySummaries, setDailySummaries] = useState<DailySummary[]>(initialData.daily);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isMock, setIsMock] = useState<boolean>(true);
   const [tempUnit, setTempUnit] = useState<'C' | 'F'>('C');
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(() => new Date());
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Mobile Navigation & Monetization State
@@ -73,47 +83,72 @@ export const App: React.FC = () => {
     localStorage.setItem('weather_pro_user', 'true');
   };
 
-  // Load weather data for a given location
+  // Load weather data for a given location, using the active language
   const loadWeatherData = useCallback(
-    async (location: WeatherLocation) => {
+    async (location: WeatherLocation, langOverride?: string, localeOverride?: string) => {
       setIsLoading(true);
       setErrorMessage(null);
+
+      const targetLang = langOverride || currentLanguageInfo.openWeatherLang;
+      const targetLocale = localeOverride || currentLanguageInfo.locale;
 
       try {
         const key = getStoredApiKey();
         const [currentRes, forecastRes] = await Promise.all([
-          fetchCurrentWeather(location.latitude, location.longitude, key, location.city),
-          fetchForecastWeather(location.latitude, location.longitude, key, location.city),
+          fetchCurrentWeather(location.latitude, location.longitude, key, location.city, targetLang),
+          fetchForecastWeather(location.latitude, location.longitude, key, location.city, targetLang),
         ]);
 
         setCurrentWeather(currentRes.data);
         setForecastResponse(forecastRes.data);
         setIsMock(currentRes.isMock || forecastRes.isMock);
 
-        const processed = processForecastData(forecastRes.data);
+        const processed = processForecastData(forecastRes.data, targetLocale);
         setForecastRows(processed.rows);
         setDailySummaries(processed.daily);
         setLastUpdated(new Date());
       } catch (err: any) {
-        console.error('Error loading weather data:', err);
-        setErrorMessage('Não foi possível carregar os dados meteorológicos.');
+        console.error('Error loading weather data, maintaining safe UI state:', err);
+        // Fallback: ensure UI is never blank
+        setCurrentWeather((prev) => prev || initialData.current);
       } finally {
         setIsLoading(false);
       }
     },
-    []
+    [currentLanguageInfo, initialData.current]
   );
 
-  // Initial location detection on mount
+  // Initial location detection on mount without blocking initial UI
   useEffect(() => {
+    let isCancelled = false;
     async function init() {
-      setIsLoading(true);
-      const loc = await detectUserLocation();
-      setCurrentLocation(loc);
-      await loadWeatherData(loc);
+      try {
+        const loc = await detectUserLocation();
+        if (!isCancelled) {
+          setCurrentLocation(loc);
+          await loadWeatherData(loc);
+        }
+      } catch (e) {
+        console.warn('Location detection fallback triggered:', e);
+        if (!isCancelled) {
+          await loadWeatherData(initialLoc);
+        }
+      }
     }
     init();
-  }, [loadWeatherData]);
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  // When language changes, re-fetch weather so descriptions match the new language
+  const prevLangRef = useRef(language);
+  useEffect(() => {
+    if (prevLangRef.current !== language) {
+      prevLangRef.current = language;
+      loadWeatherData(currentLocation, currentLanguageInfo.openWeatherLang, currentLanguageInfo.locale);
+    }
+  }, [language, currentLocation, currentLanguageInfo, loadWeatherData]);
 
   const handleSelectLocation = (loc: WeatherLocation) => {
     setCurrentLocation(loc);
@@ -178,9 +213,9 @@ export const App: React.FC = () => {
             </div>
             <button
               onClick={handleRefresh}
-              className="font-semibold underline hover:text-rose-200 ml-3 text-xs"
+              className="font-semibold underline hover:text-rose-200 ml-3 text-xs cursor-pointer"
             >
-              Tentar Novamente
+              {t.common.retry}
             </button>
           </div>
         )}
@@ -189,17 +224,19 @@ export const App: React.FC = () => {
         {isLoading && !currentWeather && (
           <div className="min-h-[400px] flex flex-col items-center justify-center gap-3">
             <RefreshCw className="w-8 h-8 text-sky-400 animate-spin" />
-            <p className="text-sm text-slate-400 font-medium">Carregando dados meteorológicos...</p>
+            <p className="text-sm text-slate-400 font-medium">{t.common.loading}</p>
           </div>
         )}
 
-        {/* Current Weather Card (visible on desktop or mobile overview tab) */}
+        {/* Current Weather Card with true day Max and Min */}
         {currentWeather && (
           <div className={activeMobileTab !== 'overview' ? 'hidden md:block' : ''}>
             <CurrentWeatherCard
               weather={currentWeather}
               location={currentLocation}
               tempUnit={tempUnit}
+              todaySummary={dailySummaries.length > 0 ? dailySummaries[0] : null}
+              forecastRows={forecastRows}
             />
           </div>
         )}
@@ -243,13 +280,13 @@ export const App: React.FC = () => {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
             <div className="flex items-center gap-2">
-              <span>🌦️ <strong>Clima & Radar PRO</strong> • Versão 2.4</span>
+              <span>🌦️ <strong>{t.header.title} {t.header.proBadge}</strong> • v2.5 Global</span>
               <button
                 onClick={() => setIsPrivacyModalOpen(true)}
-                className="text-slate-400 hover:text-sky-400 underline ml-2 flex items-center gap-1"
+                className="text-slate-400 hover:text-sky-400 underline ml-2 flex items-center gap-1 cursor-pointer"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Privacidade & Termos</span>
+                <span>{t.common.privacyTerms}</span>
               </button>
 
               <button
@@ -257,7 +294,7 @@ export const App: React.FC = () => {
                 className="text-amber-400 hover:text-amber-300 font-semibold ml-2 flex items-center gap-1 cursor-pointer"
               >
                 <Star className="w-3.5 h-3.5 fill-amber-400" />
-                <span>Avaliar App</span>
+                <span>{t.header.rateApp}</span>
               </button>
 
               <button
@@ -265,19 +302,19 @@ export const App: React.FC = () => {
                 className="text-sky-400 hover:text-sky-300 font-medium ml-2 flex items-center gap-1 cursor-pointer"
               >
                 <HelpCircle className="w-3.5 h-3.5" />
-                <span>Tour</span>
+                <span>{t.header.tour}</span>
               </button>
             </div>
             <div className="hidden sm:block text-slate-700">•</div>
             <div className="flex items-center gap-2">
-              <span className="text-slate-500">Desenvolvido por:</span>
+              <span className="text-slate-500">{t.common.developedBy}:</span>
               <ScienceBitLogo theme="dark" size="sm" />
             </div>
           </div>
           <div className="text-slate-500 text-xs">
             {lastUpdated
-              ? `Última sincronização: ${lastUpdated.toLocaleDateString('pt-BR')} às ${lastUpdated.toLocaleTimeString('pt-BR')}`
-              : 'Sincronizando...'}
+              ? `${t.common.lastSync}: ${formatDate(lastUpdated)} ${formatTime(lastUpdated)}`
+              : t.common.loading}
           </div>
         </div>
       </footer>
@@ -350,5 +387,15 @@ export const App: React.FC = () => {
         onClose={() => setIsRateAppOpen(false)}
       />
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <ErrorBoundary>
+      <LanguageProvider>
+        <AppContent />
+      </LanguageProvider>
+    </ErrorBoundary>
   );
 };

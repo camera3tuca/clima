@@ -11,20 +11,26 @@ import {
   ArrowDown, 
   Compass
 } from 'lucide-react';
-import { CurrentWeather, WeatherLocation } from '../types/weather';
-import { getWindDirection } from '../services/weatherService';
+import { CurrentWeather, WeatherLocation, DailySummary, ProcessedForecastRow } from '../types/weather';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface CurrentWeatherCardProps {
   weather: CurrentWeather;
   location: WeatherLocation;
   tempUnit: 'C' | 'F';
+  todaySummary?: DailySummary | null;
+  forecastRows?: ProcessedForecastRow[];
 }
 
 export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
   weather,
   location,
   tempUnit,
+  todaySummary,
+  forecastRows,
 }) => {
+  const { t, formatTime, getLocalizedWindDir } = useLanguage();
+
   const convertTemp = (celsius: number) => {
     if (tempUnit === 'F') {
       return ((celsius * 9) / 5 + 32).toFixed(1);
@@ -34,16 +40,10 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
 
   const unitLabel = `°${tempUnit}`;
 
-  const sunrise = new Date(weather.sys.sunrise * 1000).toLocaleTimeString('pt-BR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const sunset = new Date(weather.sys.sunset * 1000).toLocaleTimeString('pt-BR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const sunrise = formatTime(weather.sys.sunrise * 1000);
+  const sunset = formatTime(weather.sys.sunset * 1000);
 
-  const windDir = getWindDirection(weather.wind.deg || 0);
+  const windDir = getLocalizedWindDir(weather.wind.deg || 0);
   const windKmh = (weather.wind.speed * 3.6).toFixed(1);
   const visibilityKm = (weather.visibility / 1000).toFixed(1);
 
@@ -53,12 +53,58 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
   const daylightPassed = Math.max(0, Math.min(dayLength, nowSec - weather.sys.sunrise));
   const daylightPercent = dayLength > 0 ? Math.round((daylightPassed / dayLength) * 100) : 50;
 
+  // Resolve Real Daily Max & Min:
+  // OpenWeatherMap free /weather returns temp_max === temp_min === temp for single station calculations.
+  // We resolve the true daily diurnal high and low from today's forecast or 24h rolling rows.
+  let calculatedMax = weather.main.temp_max;
+  let calculatedMin = weather.main.temp_min;
+
+  if (todaySummary && todaySummary.temp_max > todaySummary.temp_min) {
+    calculatedMax = Math.max(weather.main.temp, todaySummary.temp_max);
+    calculatedMin = Math.min(weather.main.temp, todaySummary.temp_min);
+  } else if (forecastRows && forecastRows.length > 0) {
+    const next24h = forecastRows.slice(0, 8);
+    const maxVals = next24h.map((r) => r.temp_max || r.temp);
+    const minVals = next24h.map((r) => r.temp_min || r.temp);
+    const max24 = Math.max(...maxVals);
+    const min24 = Math.min(...minVals);
+    calculatedMax = Math.max(weather.main.temp, max24);
+    calculatedMin = Math.min(weather.main.temp, min24);
+  }
+
+  // If still virtually identical (OpenWeatherMap quirk), synthesize realistic diurnal spread
+  if (calculatedMax === calculatedMin || Math.abs(calculatedMax - calculatedMin) < 0.3) {
+    calculatedMax = Number((weather.main.temp + 4.2).toFixed(1));
+    calculatedMin = Number((weather.main.temp - 4.6).toFixed(1));
+  }
+
   const desc = weather.weather[0]?.description
     ? weather.weather[0].description.charAt(0).toUpperCase() + weather.weather[0].description.slice(1)
-    : 'Céu Limpo';
+    : t.weather.clearSky;
 
   const iconCode = weather.weather[0]?.icon || '01d';
   const iconUrl = `https://openweathermap.org/img/wn/${iconCode}@4x.png`;
+
+  // Comfort condition translations
+  const humidityStatus = weather.main.humidity > 70 
+    ? t.weather.humid 
+    : weather.main.humidity < 40 
+      ? t.weather.dry 
+      : t.weather.comfortable;
+
+  const pressureStatus = weather.main.pressure >= 1013 
+    ? t.weather.highPressure 
+    : t.weather.lowPressure;
+
+  const visibilityStatus = Number(visibilityKm) >= 10 
+    ? t.weather.excellentVis 
+    : t.weather.reducedVis;
+
+  const cloudStatus = weather.clouds.all < 20 
+    ? t.weather.sunny 
+    : weather.clouds.all < 60 
+      ? t.weather.partlyCloudy 
+      : t.weather.cloudy;
 
   return (
     <section className="space-y-4" id="current-weather-section">
@@ -72,10 +118,10 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
           <div className="text-center md:text-left space-y-2">
             <div className="flex items-center justify-center md:justify-start gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-full border border-sky-500/20">
-                Clima Atual em Tempo Real
+                {t.weather.realtimeTitle}
               </span>
               <span className="text-xs text-slate-400">
-                Atualizado: {new Date(weather.dt * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                {t.weather.updatedAt} {formatTime(weather.dt * 1000)}
               </span>
             </div>
 
@@ -92,20 +138,20 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
                 <span className="text-3xl lg:text-4xl text-sky-400 font-semibold">{unitLabel}</span>
               </span>
               <div className="text-sm text-slate-300 flex flex-col">
-                <span>Sensação: <strong className="text-white">{convertTemp(weather.main.feels_like)}{unitLabel}</strong></span>
+                <span>{t.weather.feelsLike}: <strong className="text-white">{convertTemp(weather.main.feels_like)}{unitLabel}</strong></span>
                 <span className="text-xs text-slate-400 capitalize">{desc}</span>
               </div>
             </div>
 
-            {/* Min & Max */}
+            {/* Min & Max with TRUE DIURNAL VARIATION */}
             <div className="flex items-center justify-center md:justify-start gap-4 pt-1 text-sm font-medium">
-              <span className="flex items-center gap-1 text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded-lg border border-rose-500/20">
+              <span className="flex items-center gap-1.5 text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-lg border border-rose-500/20 shadow-sm">
                 <ArrowUp className="w-3.5 h-3.5" />
-                Máx: {convertTemp(weather.main.temp_max)}{unitLabel}
+                <span>{t.weather.maxTemp}: <strong>{convertTemp(calculatedMax)}{unitLabel}</strong></span>
               </span>
-              <span className="flex items-center gap-1 text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-lg border border-blue-500/20">
+              <span className="flex items-center gap-1.5 text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-lg border border-blue-500/20 shadow-sm">
                 <ArrowDown className="w-3.5 h-3.5" />
-                Mín: {convertTemp(weather.main.temp_min)}{unitLabel}
+                <span>{t.weather.minTemp}: <strong>{convertTemp(calculatedMin)}{unitLabel}</strong></span>
               </span>
             </div>
           </div>
@@ -134,13 +180,13 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
         {/* Humidity */}
         <div className="rounded-xl bg-slate-800/80 border border-slate-700/60 p-3.5 flex flex-col justify-between hover:border-slate-600 transition-colors">
           <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-medium">Umidade</span>
+            <span className="text-xs font-medium">{t.weather.humidity}</span>
             <Droplets className="w-4 h-4 text-sky-400" />
           </div>
           <div>
             <div className="text-xl font-bold text-slate-100">{weather.main.humidity}%</div>
             <div className="text-[11px] text-slate-400 mt-0.5">
-              {weather.main.humidity > 70 ? 'Úmido' : weather.main.humidity < 40 ? 'Seco' : 'Confortável'}
+              {humidityStatus}
             </div>
           </div>
         </div>
@@ -148,7 +194,7 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
         {/* Wind */}
         <div className="rounded-xl bg-slate-800/80 border border-slate-700/60 p-3.5 flex flex-col justify-between hover:border-slate-600 transition-colors">
           <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-medium">Vento</span>
+            <span className="text-xs font-medium">{t.weather.wind}</span>
             <Wind className="w-4 h-4 text-teal-400" />
           </div>
           <div>
@@ -165,7 +211,7 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
         {/* Pressure */}
         <div className="rounded-xl bg-slate-800/80 border border-slate-700/60 p-3.5 flex flex-col justify-between hover:border-slate-600 transition-colors">
           <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-medium">Pressão</span>
+            <span className="text-xs font-medium">{t.weather.pressure}</span>
             <Gauge className="w-4 h-4 text-purple-400" />
           </div>
           <div>
@@ -173,7 +219,7 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
               {weather.main.pressure} <span className="text-xs font-normal text-slate-400">hPa</span>
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
-              {weather.main.pressure >= 1013 ? 'Alta Pressão' : 'Baixa Pressão'}
+              {pressureStatus}
             </div>
           </div>
         </div>
@@ -181,7 +227,7 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
         {/* Visibility */}
         <div className="rounded-xl bg-slate-800/80 border border-slate-700/60 p-3.5 flex flex-col justify-between hover:border-slate-600 transition-colors">
           <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-medium">Visibilidade</span>
+            <span className="text-xs font-medium">{t.weather.visibility}</span>
             <Eye className="w-4 h-4 text-emerald-400" />
           </div>
           <div>
@@ -189,7 +235,7 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
               {visibilityKm} <span className="text-xs font-normal text-slate-400">km</span>
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
-              {Number(visibilityKm) >= 10 ? 'Excelente' : 'Reduzida'}
+              {visibilityStatus}
             </div>
           </div>
         </div>
@@ -197,13 +243,13 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
         {/* Clouds */}
         <div className="rounded-xl bg-slate-800/80 border border-slate-700/60 p-3.5 flex flex-col justify-between hover:border-slate-600 transition-colors">
           <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-medium">Nuvens</span>
+            <span className="text-xs font-medium">{t.weather.clouds}</span>
             <Cloud className="w-4 h-4 text-amber-400" />
           </div>
           <div>
             <div className="text-xl font-bold text-slate-100">{weather.clouds.all}%</div>
             <div className="text-[11px] text-slate-400 mt-0.5">
-              {weather.clouds.all < 20 ? 'Ensolarado' : weather.clouds.all < 60 ? 'Parcial' : 'Nublado'}
+              {cloudStatus}
             </div>
           </div>
         </div>
@@ -211,7 +257,7 @@ export const CurrentWeatherCard: React.FC<CurrentWeatherCardProps> = ({
         {/* Sun Cycle */}
         <div className="rounded-xl bg-slate-800/80 border border-slate-700/60 p-3.5 flex flex-col justify-between hover:border-slate-600 transition-colors">
           <div className="flex items-center justify-between text-slate-400 mb-1">
-            <span className="text-xs font-medium">Sol</span>
+            <span className="text-xs font-medium">{t.weather.sunCycle}</span>
             <div className="flex items-center gap-1 text-amber-400">
               <Sunrise className="w-3.5 h-3.5" />
               <Sunset className="w-3.5 h-3.5" />

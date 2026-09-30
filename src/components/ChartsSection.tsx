@@ -23,6 +23,7 @@ import {
   Droplet
 } from 'lucide-react';
 import { ProcessedForecastRow, DailySummary } from '../types/weather';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ChartsSectionProps {
   rows: ProcessedForecastRow[];
@@ -37,6 +38,7 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({
   daily,
   tempUnit,
 }) => {
+  const { t, currentLanguageInfo } = useLanguage();
   const [activeTab, setActiveTab] = useState<ChartTab>('temperatura');
   const [daysFilter, setDaysFilter] = useState<number>(5);
 
@@ -92,65 +94,65 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({
           <button
             id="tab-temperatura"
             onClick={() => setActiveTab('temperatura')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'temperatura'
                 ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
             }`}
           >
             <Thermometer className="w-3.5 h-3.5" />
-            <span>Temperatura</span>
+            <span>{t.charts.temperatureTab}</span>
           </button>
 
           <button
             id="tab-precipitacao"
             onClick={() => setActiveTab('precipitacao')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'precipitacao'
                 ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
             }`}
           >
             <CloudRain className="w-3.5 h-3.5" />
-            <span>Precipitação</span>
+            <span>{t.charts.precipitationTab}</span>
           </button>
 
           <button
             id="tab-comparativo"
             onClick={() => setActiveTab('comparativo')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'comparativo'
                 ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
             }`}
           >
             <BarChart2 className="w-3.5 h-3.5" />
-            <span>Comparativo</span>
+            <span>{t.charts.comparativeTab}</span>
           </button>
 
           <button
             id="tab-semanal"
             onClick={() => setActiveTab('semanal')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'semanal'
                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
             }`}
           >
             <Calendar className="w-3.5 h-3.5" />
-            <span>Análise Semanal</span>
+            <span>{t.charts.weeklyTab}</span>
           </button>
         </div>
 
         {/* Days Slider Control */}
         <div className="flex items-center gap-3 bg-slate-900/60 px-3.5 py-1.5 rounded-xl border border-slate-700/60 text-xs">
-          <span className="text-slate-400 whitespace-nowrap">Período:</span>
+          <span className="text-slate-400 whitespace-nowrap">{t.charts.period}:</span>
           <div className="flex items-center gap-2">
             {[1, 2, 3, 4, 5].map((d) => (
               <button
                 key={d}
                 onClick={() => setDaysFilter(d)}
-                className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
                   daysFilter === d
                     ? 'bg-sky-500 text-white'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'

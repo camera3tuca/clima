@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, Table, Search, ChevronDown, ChevronUp } from 'lucide-react';
 import { ProcessedForecastRow, DailySummary } from '../types/weather';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface RawDataTableProps {
   rows: ProcessedForecastRow[];
@@ -15,6 +16,7 @@ export const RawDataTable: React.FC<RawDataTableProps> = ({
   tempUnit,
   cityName,
 }) => {
+  const { t } = useLanguage();
   const [viewMode, setViewMode] = useState<'3hourly' | 'daily'>('3hourly');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortField, setSortField] = useState<string>('datetime');
@@ -91,10 +93,10 @@ export const RawDataTable: React.FC<RawDataTableProps> = ({
         <div>
           <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
             <Table className="w-5 h-5 text-sky-400" />
-            Dados Detalhados da Previsão
+            {t.table.title}
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Tabela completa com métricas climatológicas detalhadas e exportação CSV
+            {t.table.subtitle}
           </p>
         </div>
 
@@ -103,23 +105,23 @@ export const RawDataTable: React.FC<RawDataTableProps> = ({
           <div className="flex items-center bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 text-xs">
             <button
               onClick={() => setViewMode('3hourly')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                 viewMode === '3hourly'
                   ? 'bg-sky-500 text-white'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              Intervalos 3h ({rows.length})
+              3h ({rows.length})
             </button>
             <button
               onClick={() => setViewMode('daily')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                 viewMode === 'daily'
                   ? 'bg-sky-500 text-white'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              Resumo Diário ({daily.length})
+              {t.charts.weeklyOverview} ({daily.length})
             </button>
           </div>
 
@@ -127,10 +129,10 @@ export const RawDataTable: React.FC<RawDataTableProps> = ({
           <button
             id="download-csv-btn"
             onClick={handleExportCSV}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition-colors active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition-colors active:scale-95 cursor-pointer"
           >
             <Download className="w-4 h-4" />
-            <span>Baixar CSV</span>
+            <span>{t.table.exportCsv}</span>
           </button>
         </div>
       </div>
@@ -141,15 +143,15 @@ export const RawDataTable: React.FC<RawDataTableProps> = ({
           <table className="w-full text-left text-xs text-slate-200">
             <thead className="bg-slate-800/90 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-700/60 sticky top-0">
               <tr>
-                <th className="py-3 px-4">Data / Hora</th>
-                <th className="py-3 px-3">Temp ({unitLabel})</th>
-                <th className="py-3 px-3">Sensação</th>
-                <th className="py-3 px-3">Máx / Mín</th>
-                <th className="py-3 px-3">Umidade</th>
-                <th className="py-3 px-3">Vento</th>
-                <th className="py-3 px-3">Chuva</th>
-                <th className="py-3 px-3">Nuvens</th>
-                <th className="py-3 px-4">Condição</th>
+                <th className="py-3 px-4">{t.table.colTime}</th>
+                <th className="py-3 px-3">{t.table.colTemp} ({unitLabel})</th>
+                <th className="py-3 px-3">{t.table.colFeelsLike}</th>
+                <th className="py-3 px-3">{t.weather.maxTemp} / {t.weather.minTemp}</th>
+                <th className="py-3 px-3">{t.table.colHumidity}</th>
+                <th className="py-3 px-3">{t.table.colWind}</th>
+                <th className="py-3 px-3">{t.table.colRain}</th>
+                <th className="py-3 px-3">{t.weather.clouds}</th>
+                <th className="py-3 px-4">{t.table.colCondition}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">

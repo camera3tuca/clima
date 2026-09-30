@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './index.css';
 
-// Register Service Worker for PWA & Offline support
-if ('serviceWorker' in navigator) {
+// Register Service Worker for PWA & Offline support (web browser only)
+if ('serviceWorker' in navigator && !(window as any).Capacitor?.isNativePlatform?.()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('/sw.js')

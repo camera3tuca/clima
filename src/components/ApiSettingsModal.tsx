@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Key, ExternalLink, Check, AlertCircle, Trash2, Star, HelpCircle } from 'lucide-react';
 import { getStoredApiKey, setStoredApiKey } from '../services/weatherService';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ApiSettingsModalProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
   onOpenRateApp,
   onOpenWalkthrough,
 }) => {
+  const { t } = useLanguage();
   const [apiKey, setApiKey] = useState(getStoredApiKey());
   const [status, setStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle');
   const [statusMsg, setStatusMsg] = useState('');
@@ -30,13 +32,13 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
     if (!keyToTest) {
       setStoredApiKey('');
       setStatus('success');
-      setStatusMsg('Chave removida. O app utilizará dados de demonstração.');
+      setStatusMsg(t.apiModal.removeKey);
       onKeySaved();
       return;
     }
 
     setStatus('testing');
-    setStatusMsg('Testando conexão com OpenWeatherMap API...');
+    setStatusMsg(t.common.loading);
 
     try {
       // Test with a sample query to OpenWeatherMap
@@ -48,18 +50,18 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
       if (res.ok && (data.cod === 200 || data.cod === '200')) {
         setStoredApiKey(keyToTest);
         setStatus('success');
-        setStatusMsg('Chave validada com sucesso! Dados em tempo real ativados.');
+        setStatusMsg(t.apiModal.testSuccess);
         onKeySaved();
         setTimeout(() => {
           onClose();
         }, 1200);
       } else {
         setStatus('error');
-        setStatusMsg(`Erro da API (${data.cod}): ${data.message || 'Chave de API inválida'}`);
+        setStatusMsg(`${t.apiModal.testError} (${data.cod}): ${data.message || ''}`);
       }
     } catch (err: any) {
       setStatus('error');
-      setStatusMsg(`Falha de conexão: ${err.message || 'Verifique sua conexão'}`);
+      setStatusMsg(`${t.apiModal.testError}: ${err.message || ''}`);
     }
   };
 
@@ -67,7 +69,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
     setApiKey('');
     setStoredApiKey('');
     setStatus('success');
-    setStatusMsg('Chave removida com sucesso.');
+    setStatusMsg(t.apiModal.removeKey);
     onKeySaved();
   };
 
@@ -82,49 +84,52 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-lg text-slate-100">
-                Configuração da API OpenWeather
+                {t.apiModal.title}
               </h3>
               <p className="text-xs text-slate-400">
-                Obtenha dados meteorológicos reais ao vivo
+                {t.apiModal.subtitle}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Content */}
         <form onSubmit={handleTestAndSave} className="p-6 space-y-4">
+          <div className="p-4 rounded-xl bg-slate-850 border border-slate-800 space-y-2 text-xs text-slate-300 leading-relaxed">
+            <p>{t.apiModal.explanation}</p>
+            <a
+              href="https://openweathermap.org/api"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300 font-semibold"
+            >
+              <span>{t.apiModal.freeAccount}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Chave de API (OPENWEATHER_API_KEY)
+              {t.apiModal.keyLabel}
             </label>
             <input
               type="text"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder="Cole aqui sua chave (ex: 3a2f8b9c...)"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none font-mono"
+              placeholder={t.apiModal.keyPlaceholder}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-sm text-slate-100 placeholder-slate-500 font-mono outline-none transition-all"
             />
-          </div>
-
-          <div className="rounded-xl bg-slate-800/60 border border-slate-700/50 p-3.5 text-xs text-slate-300 space-y-2">
-            <div className="font-semibold text-slate-200">Como obter uma chave gratuita:</div>
-            <ol className="list-decimal list-inside space-y-1 text-slate-400">
-              <li>Acesse <a href="https://openweathermap.org/api" target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline inline-flex items-center gap-0.5">openweathermap.org <ExternalLink className="w-3 h-3 inline" /></a></li>
-              <li>Crie uma conta gratuita (Free Tier: 1.000 chamadas/dia)</li>
-              <li>Vá em <strong>API Keys</strong> no dashboard e copie a chave padrão</li>
-            </ol>
           </div>
 
           {statusMsg && (
             <div
-              className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
+              className={`p-3 rounded-xl text-xs flex items-start gap-2 ${
                 status === 'success'
                   ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300'
                   : status === 'error'
@@ -132,79 +137,38 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                   : 'bg-sky-500/10 border border-sky-500/30 text-sky-300'
               }`}
             >
-              {status === 'success' && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
-              {status === 'error' && <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />}
+              {status === 'success' && <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
+              {status === 'error' && <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
               <span>{statusMsg}</span>
             </div>
           )}
 
-          {/* Rate Your App & Walkthrough Section (Recommended by Testers Community) */}
-          <div className="pt-3 border-t border-slate-700/60 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {onOpenRateApp && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenRateApp();
-                }}
-                className="p-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-200 text-xs font-semibold flex items-center gap-2.5 transition-colors text-left cursor-pointer"
-              >
-                <div className="w-7 h-7 rounded-lg bg-amber-500/20 flex items-center justify-center shrink-0">
-                  <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                </div>
-                <div>
-                  <div className="font-bold text-amber-300">Avaliar Aplicativo</div>
-                  <div className="text-[10px] text-amber-400/80">Deixe 5 estrelas no Google Play</div>
-                </div>
-              </button>
-            )}
-
-            {onOpenWalkthrough && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenWalkthrough();
-                }}
-                className="p-3 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-200 text-xs font-semibold flex items-center gap-2.5 transition-colors text-left cursor-pointer"
-              >
-                <div className="w-7 h-7 rounded-lg bg-sky-500/20 flex items-center justify-center shrink-0">
-                  <HelpCircle className="w-4 h-4 text-sky-400" />
-                </div>
-                <div>
-                  <div className="font-bold text-sky-300">Tour do Aplicativo</div>
-                  <div className="text-[10px] text-sky-400/80">Rever guia de recursos</div>
-                </div>
-              </button>
-            )}
-          </div>
-
           <div className="flex items-center justify-between pt-2">
-            {apiKey && (
+            {apiKey ? (
               <button
                 type="button"
                 onClick={handleClear}
-                className="flex items-center gap-1 text-xs text-rose-400 hover:text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-500/10 transition-colors"
+                className="flex items-center gap-1.5 text-xs text-rose-400 hover:text-rose-300 px-3 py-2 rounded-lg hover:bg-rose-500/10 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Remover Chave</span>
+                <span>{t.apiModal.removeKey}</span>
               </button>
-            )}
+            ) : <div />}
 
-            <div className="flex items-center gap-2 ml-auto">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 transition-colors"
+                className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
               >
-                Fechar
+                {t.apiModal.cancelBtn}
               </button>
               <button
                 type="submit"
                 disabled={status === 'testing'}
-                className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-md transition-colors disabled:opacity-50"
+                className="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shadow-md shadow-sky-500/20 transition-all disabled:opacity-50 cursor-pointer"
               >
-                {status === 'testing' ? 'Testando...' : 'Salvar & Validar'}
+                {status === 'testing' ? t.common.loading : t.apiModal.saveBtn}
               </button>
             </div>
           </div>

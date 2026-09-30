@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  X, 
   ChevronRight, 
   ChevronLeft, 
   Check, 
@@ -9,10 +8,10 @@ import {
   BarChart3, 
   Share2, 
   Star, 
-  Sparkles,
   ExternalLink
 } from 'lucide-react';
 import { ScienceBitLogo } from './ScienceBitLogo';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface WalkthroughModalProps {
   isOpen: boolean;
@@ -27,6 +26,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
   onClose,
   onOpenPlayStoreRating,
 }) => {
+  const { t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(0);
 
   useEffect(() => {
@@ -37,56 +37,49 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
 
   if (!isOpen) return null;
 
-  const steps = [
+  const stepMeta = [
     {
-      badge: 'Bem-vindo ao Clima & Radar PRO',
-      title: 'Previsão Hiperlocal em Tempo Real',
       icon: <CloudSun className="w-8 h-8 text-sky-400" />,
-      desc: 'Visualize temperatura, sensação térmica, umidade, vento e pressão atualizados constantemente com detecção precisa por GPS ou busca de qualquer cidade do mundo.',
-      feature: 'Detecção GPS automática e dados meteorológicos completos',
       color: 'from-sky-500/20 to-blue-600/20',
       border: 'border-sky-500/40',
+      isRatingStep: false,
     },
     {
-      badge: 'Camadas de Satélite & Doppler',
-      title: 'Radar Interativo de Chuva e Tempestades',
       icon: <Satellite className="w-8 h-8 text-teal-400" />,
-      desc: 'Monitore nuvens ao vivo, precipitação, frentes frias e vento com nosso mapa interativo em alta definição. Alterne camadas e confira a evolução do tempo com precisão visual.',
-      feature: 'Camadas de nuvens, precipitação, vento e pressão',
       color: 'from-teal-500/20 to-emerald-600/20',
       border: 'border-teal-500/40',
+      isRatingStep: false,
     },
     {
-      badge: 'Análise Profissional',
-      title: 'Gráficos Detalhados & Tendências',
       icon: <BarChart3 className="w-8 h-8 text-indigo-400" />,
-      desc: 'Acompanhe a curva térmica horária das próximas 24 horas, probabilidade de chuva, umidade relativa e vento através de gráficos interativos e tabela exportável.',
-      feature: 'Gráficos para planejamento de viagens e atividades ao ar livre',
       color: 'from-indigo-500/20 to-purple-600/20',
       border: 'border-indigo-500/40',
+      isRatingStep: false,
     },
     {
-      badge: 'Compartilhamento Rápido',
-      title: 'Boletim do Tempo para WhatsApp',
       icon: <Share2 className="w-8 h-8 text-emerald-400" />,
-      desc: 'Gere informativos climáticos prontos com 1 clique para compartilhar em grupos de WhatsApp, redes sociais, avisando amigos e familiares sobre chuvas ou tempo aberto.',
-      feature: 'Geração instantânea de boletim formatado com emojis',
       color: 'from-emerald-500/20 to-teal-600/20',
       border: 'border-emerald-500/40',
+      isRatingStep: false,
     },
     {
-      badge: 'Sua Opinião Importa',
-      title: 'Avalie nosso App na Google Play',
       icon: <Star className="w-8 h-8 text-amber-400 fill-amber-400" />,
-      desc: 'Gostou do Clima & Radar PRO? Deixe 5 estrelas e sua avaliação na Google Play Store. Seu feedback nos ajuda a trazer novos radares e recursos ainda melhores!',
-      feature: 'Avalie com 5 estrelas e ajude a comunidade ScienceBit',
       color: 'from-amber-500/20 to-yellow-600/20',
       border: 'border-amber-500/40',
       isRatingStep: true,
     },
   ];
 
-  const step = steps[currentStep];
+  const translatedSteps = t.tourModal.steps || [];
+  const steps = stepMeta.map((meta, idx) => ({
+    ...meta,
+    badge: translatedSteps[idx]?.badge || '',
+    title: translatedSteps[idx]?.title || '',
+    desc: translatedSteps[idx]?.desc || '',
+    feature: translatedSteps[idx]?.feature || '',
+  }));
+
+  const step = steps[currentStep] || steps[0];
 
   const handleNext = () => {
     if (currentStep < steps.length - 1) {
@@ -117,14 +110,14 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
         <div className="bg-slate-800/90 border-b border-slate-700/60 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <ScienceBitLogo theme="dark" size="sm" />
-            <span className="text-xs text-slate-400">• Tour do Aplicativo</span>
+            <span className="text-xs text-slate-400">• {t.header.tour}</span>
           </div>
 
           <button
             onClick={onClose}
             className="text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors px-2 py-1 rounded-lg hover:bg-slate-700/60 cursor-pointer"
           >
-            Pular Tutorial
+            {t.common.close}
           </button>
         </div>
 
@@ -137,7 +130,9 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
                 {step.badge}
               </span>
               <span className="text-xs text-slate-500 font-semibold">
-                Passo {currentStep + 1} de {steps.length}
+                {t.tourModal.stepOf
+                  .replace('{current}', String(currentStep + 1))
+                  .replace('{total}', String(steps.length))}
               </span>
             </div>
 
@@ -161,15 +156,15 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
             {step.isRatingStep && (
               <div className="mt-5 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="text-left">
-                  <p className="text-xs font-bold text-amber-200">Gostou da experiência?</p>
-                  <p className="text-[11px] text-amber-300/80">Avalie agora no Google Play Console</p>
+                  <p className="text-xs font-bold text-amber-200">{t.rateModal.title}</p>
+                  <p className="text-[11px] text-amber-300/80">Google Play Store</p>
                 </div>
                 <button
                   onClick={handleRate}
                   className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/20 cursor-pointer"
                 >
                   <Star className="w-4 h-4 fill-slate-950" />
-                  <span>Avaliar com 5 Estrelas</span>
+                  <span>{t.tourModal.rateAppBtn}</span>
                   <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
                 </button>
               </div>
@@ -187,7 +182,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
                   className={`h-2 rounded-full transition-all cursor-pointer ${
                     idx === currentStep ? 'w-6 bg-sky-400' : 'w-2 bg-slate-700 hover:bg-slate-600'
                   }`}
-                  aria-label={`Ir para passo ${idx + 1}`}
+                  aria-label={`Step ${idx + 1}`}
                 />
               ))}
             </div>
@@ -200,7 +195,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
                   className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
-                  <span>Voltar</span>
+                  <span>{t.tourModal.previous}</span>
                 </button>
               )}
 
@@ -208,7 +203,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
                 onClick={handleNext}
                 className="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow-md shadow-sky-500/20 transition-all cursor-pointer"
               >
-                <span>{currentStep === steps.length - 1 ? 'Concluir' : 'Avançar'}</span>
+                <span>{currentStep === steps.length - 1 ? t.tourModal.startUsing : t.tourModal.next}</span>
                 {currentStep === steps.length - 1 ? (
                   <Check className="w-4 h-4" />
                 ) : (

@@ -33,19 +33,27 @@ interface ApkExportModalProps {
 }
 
 export const ApkExportModal: React.FC<ApkExportModalProps> = ({ isOpen, onClose }) => {
-  const [activeTab, setActiveTab] = useState<'questionnaire' | 'files' | 'aso'>('questionnaire');
+  const [activeTab, setActiveTab] = useState<'rejection_fix' | 'questionnaire' | 'files' | 'aso'>('rejection_fix');
   const [lang, setLang] = useState<'pt' | 'en'>('pt');
   const [copiedQ, setCopiedQ] = useState<number | null>(null);
   const [copiedAsoField, setCopiedAsoField] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [copiedZip, setCopiedZip] = useState(false);
+  const [copiedPrivacyUrl, setCopiedPrivacyUrl] = useState(false);
   const [isDownloadingZip, setIsDownloadingZip] = useState(false);
   const [zipDownloadSuccess, setZipDownloadSuccess] = useState(false);
 
   const appUrl = window.location.origin;
   const zipDirectUrl = `${appUrl}/clima-radar-html5.zip`;
+  const privacyDirectUrl = `${appUrl}/privacy.html`;
 
   if (!isOpen) return null;
+
+  const handleCopyPrivacyUrl = () => {
+    navigator.clipboard.writeText(privacyDirectUrl);
+    setCopiedPrivacyUrl(true);
+    setTimeout(() => setCopiedPrivacyUrl(false), 2500);
+  };
 
   const handleCopyUrl = () => {
     navigator.clipboard.writeText(appUrl);
@@ -254,6 +262,18 @@ Baixe agora e tenha a meteorologia profissional na palma da sua mão!`
         <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 py-2 text-xs font-semibold shrink-0 gap-2 overflow-x-auto">
           <div className="flex items-center gap-1.5">
             <button
+              onClick={() => setActiveTab('rejection_fix')}
+              className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                activeTab === 'rejection_fix'
+                  ? 'bg-rose-500 text-white font-bold shadow-md shadow-rose-500/20'
+                  : 'text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/30'
+              }`}
+            >
+              <AlertCircle className="w-3.5 h-3.5" />
+              <span>Como Resolver a Rejeição (Guia Play)</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('questionnaire')}
               className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === 'questionnaire'
@@ -314,6 +334,148 @@ Baixe agora e tenha a meteorologia profissional na palma da sua mão!`
 
         {/* Content Body */}
         <div className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
+          {/* TAB 0: REJECTION FIX GUIDE */}
+          {activeTab === 'rejection_fix' && (
+            <div className="space-y-5">
+              {/* Alert Header */}
+              <div className="p-4 rounded-2xl bg-rose-500/15 border-2 border-rose-500/40 text-rose-200 text-xs space-y-2">
+                <div className="flex items-center gap-2 text-rose-300 font-bold text-sm">
+                  <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+                  <span>Solução Oficial para as 2 Rejeições do Google Play (30 de Setembro)</span>
+                </div>
+                <p className="text-slate-300 leading-relaxed">
+                  O Google Play rejeitou a atualização por dois motivos simples de corrigir: 
+                  <strong> 1) Link da Política de Privacidade indireto</strong> (abriu a home da agência ScienceBit em vez do texto da política); e 
+                  <strong> 2) Problemas de carregamento</strong> (o app anterior travava esperando GPS na inicialização). Ambos já estão corrigidos abaixo!
+                </p>
+              </div>
+
+              {/* CARD 1: POLÍTICA DE PRIVACIDADE */}
+              <div className="p-4 rounded-2xl bg-slate-800/80 border border-sky-500/40 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                      Problema 1: Política Inválida (Link Indireto)
+                    </span>
+                    <h4 className="font-bold text-sm text-slate-100 mt-1">
+                      URL Direta da Política de Privacidade Oficial
+                    </h4>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                      Copie o link direto abaixo e cole no campo de Política do Google Play Console.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-700">
+                  <span className="text-xs text-sky-300 font-mono flex-1 truncate select-all px-1">
+                    {privacyDirectUrl}
+                  </span>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      onClick={handleCopyPrivacyUrl}
+                      className="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      {copiedPrivacyUrl ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Copiado!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copiar URL</span>
+                        </>
+                      )}
+                    </button>
+
+                    <a
+                      href={privacyDirectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                      <span>Testar Link</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
+                  <strong className="text-sky-300 block">Passo a passo no Google Play Console:</strong>
+                  <ol className="list-decimal list-inside space-y-1 pl-1">
+                    <li>No menu lateral esquerdo, vá em <strong>Políticas e programas</strong> → <strong>Conteúdo do app</strong>.</li>
+                    <li>Localize <strong>Política de Privacidade</strong> e clique em <strong>Gerenciar</strong> ou <strong>Editar</strong>.</li>
+                    <li>Substitua a URL antiga colando o link direto: <code className="text-sky-300">{privacyDirectUrl}</code>.</li>
+                    <li>Clique em <strong>Salvar</strong> no canto inferior direito.</li>
+                  </ol>
+                </div>
+              </div>
+
+              {/* CARD 2: RECURSOS CORROMPIDOS / PROBLEMAS DE CARREGAMENTO */}
+              <div className="p-4 rounded-2xl bg-slate-800/80 border border-emerald-500/40 space-y-3">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    Problema 2: Recursos Corrompidos / Carregamento
+                  </span>
+                  <h4 className="font-bold text-sm text-slate-100 mt-1">
+                    Novo Pacote HTML5 com Carregamento Instantâneo (0ms)
+                  </h4>
+                  <p className="text-xs text-slate-300 mt-0.5">
+                    O app agora carrega a tela completa no primeiro milésimo de segundo, sem depender de autorização de GPS para abrir e sem travar em spinners.
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                  <button
+                    onClick={handleDownloadZip}
+                    disabled={isDownloadingZip}
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-emerald-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-500/25 transition-all cursor-pointer"
+                  >
+                    {isDownloadingZip ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Baixando Pacote...</span>
+                      </>
+                    ) : zipDownloadSuccess ? (
+                      <>
+                        <Check className="w-4 h-4 text-slate-950" />
+                        <span>Download Iniciado!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-4 h-4" />
+                        <span>Baixar Novo ZIP HTML5 Atualizado</span>
+                      </>
+                    )}
+                  </button>
+
+                  <a
+                    href="/clima-radar-html5.zip"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download="clima-radar-html5.zip"
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Download Direto</span>
+                  </a>
+                </div>
+
+                <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
+                  <strong className="text-emerald-300 block">Como gerar e reenviar o novo APK/AAB:</strong>
+                  <ol className="list-decimal list-inside space-y-1 pl-1">
+                    <li>Baixe o novo <strong>clima-radar-html5.zip</strong> acima.</li>
+                    <li>No <strong>WebIntoApp</strong> (ou seu gerador de APK/AAB), selecione o novo arquivo zip e gere o pacote <strong>v1.0.2</strong>.</li>
+                    <li>No Play Console, acesse <strong>Testar e lançar</strong> → <strong>Produção</strong> (ou sua faixa de teste).</li>
+                    <li>Clique em <strong>Criar nova versão</strong>, anexe o novo arquivo AAB/APK e clique em <strong>Salvar e Revisar</strong>.</li>
+                    <li>Em seguida, vá em <strong>Visão geral da publicação</strong> e clique em <strong>Enviar para análise do Google</strong>!</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* TAB 1: QUESTIONNAIRE */}
           {activeTab === 'questionnaire' && (
             <div className="space-y-4">

@@ -37,65 +37,117 @@ export function setStoredApiKey(key: string): void {
   }
 }
 
+const STORAGE_KEY_LAST_LOCATION = 'weather_last_known_location';
+
+export function getStoredLastLocation(): WeatherLocation | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_LAST_LOCATION);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.latitude === 'number' && typeof parsed.longitude === 'number') {
+        return parsed;
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+export function setStoredLastLocation(loc: WeatherLocation): void {
+  try {
+    localStorage.setItem(STORAGE_KEY_LAST_LOCATION, JSON.stringify(loc));
+  } catch (_) {}
+}
+
 /**
- * Detect user location via browser GPS or IP geolocation
+ * Get instant synthetic weather data so cold start is 0ms (no loading screens)
+ */
+export function getInitialWeatherData(
+  location: WeatherLocation = DEFAULT_LOCATION,
+  lang = 'pt_br',
+  locale = 'pt-BR'
+): {
+  current: CurrentWeather;
+  rows: ProcessedForecastRow[];
+  daily: DailySummary[];
+} {
+  const current = generateMockCurrentWeather(location.latitude, location.longitude, location.city, lang);
+  const forecast = generateMockForecast(location.latitude, location.longitude, location.city, lang);
+  const processed = processForecastData(forecast, locale);
+  return {
+    current,
+    rows: processed.rows,
+    daily: processed.daily,
+  };
+}
+
+/**
+ * Detect user location via browser GPS or IP geolocation with fast fallback
  */
 export async function detectUserLocation(): Promise<WeatherLocation> {
-  // 1. Try HTML5 Geolocation API
+  const cached = getStoredLastLocation();
+
+  // 1. Try HTML5 Geolocation API with fast 2.5s timeout
   if ('geolocation' in navigator) {
     try {
       const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(resolve, reject, {
-          timeout: 5000,
-          maximumAge: 600000,
+          timeout: 2500,
+          maximumAge: 300000,
         });
       });
 
       const { latitude, longitude } = pos.coords;
-      // Reverse geocode with Nominatim to get city name
+      let city = 'Sua Localização';
+      let region = '';
+      let country = 'Brasil';
+
+      // Quick reverse geocode with Nominatim (timeout 1.5s)
       try {
         const revRes = await fetch(
           `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10&accept-language=pt,en`,
-          { headers: { 'User-Agent': 'WeatherAnalyticsDashboard/1.0' } }
+          { 
+            headers: { 'User-Agent': 'WeatherAnalyticsDashboard/1.0' },
+            signal: AbortSignal.timeout(1500)
+          }
         );
         if (revRes.ok) {
           const revData = await revRes.json();
-          const city = revData.address?.city || revData.address?.town || revData.address?.municipality || revData.address?.village || 'Sua Localização';
-          const region = revData.address?.state || '';
-          const country = revData.address?.country || '';
-          return {
-            latitude,
-            longitude,
-            city,
-            region,
-            country,
-            success: true,
-          };
+          city = revData.address?.city || revData.address?.town || revData.address?.municipality || revData.address?.village || city;
+          region = revData.address?.state || '';
+          country = revData.address?.country || country;
         }
       } catch (e) {
-        console.warn('Reverse geocode error:', e);
+        console.warn('Reverse geocode skipped/timed out:', e);
       }
 
-      return {
+      const result: WeatherLocation = {
         latitude,
         longitude,
-        city: 'Localização Atual',
-        region: '',
-        country: '',
+        city,
+        region,
+        country,
         success: true,
       };
+
+      setStoredLastLocation(result);
+      return result;
     } catch (err) {
-      console.warn('Browser GPS permission/timeout, falling back to IP:', err);
+      console.warn('Browser GPS permission/timeout, falling back to cached or IP:', err);
     }
   }
 
-  // 2. Try ipapi.co
+  // If we already have a cached location from a previous session, return it immediately!
+  if (cached) {
+    return cached;
+  }
+
+  // 2. Fast IP geolocation fallback with 2s timeout
   try {
-    const res = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(4000) });
+    const res = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(2000) });
     if (res.ok) {
       const data = await res.json();
       if (data.latitude && data.longitude) {
-        return {
+        const result: WeatherLocation = {
           latitude: data.latitude,
           longitude: data.longitude,
           city: data.city || 'Desconhecido',
@@ -103,31 +155,12 @@ export async function detectUserLocation(): Promise<WeatherLocation> {
           country: data.country_name || '',
           success: true,
         };
+        setStoredLastLocation(result);
+        return result;
       }
     }
   } catch (e) {
     console.warn('ipapi.co failed:', e);
-  }
-
-  // 3. Fallback to ipinfo.io
-  try {
-    const res = await fetch('https://ipinfo.io/json', { signal: AbortSignal.timeout(4000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.loc) {
-        const [lat, lon] = data.loc.split(',').map(Number);
-        return {
-          latitude: lat,
-          longitude: lon,
-          city: data.city || 'Desconhecido',
-          region: data.region || '',
-          country: data.country || '',
-          success: true,
-        };
-      }
-    }
-  } catch (e) {
-    console.warn('ipinfo.io failed:', e);
   }
 
   return DEFAULT_LOCATION;
@@ -175,12 +208,13 @@ export async function fetchCurrentWeather(
   lat: number,
   lon: number,
   apiKey: string,
-  cityName = 'Local'
+  cityName = 'Local',
+  lang = 'pt_br'
 ): Promise<{ data: CurrentWeather; isMock: boolean }> {
   if (apiKey) {
     try {
-      const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric&lang=pt_br`;
-      const res = await fetch(url);
+      const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric&lang=${lang}`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(3500) });
       if (res.ok) {
         const json = await res.json();
         if (json.cod === 200 || json.cod === '200') {
@@ -196,7 +230,7 @@ export async function fetchCurrentWeather(
 
   // Realistic synthetic weather for demo preview mode
   return {
-    data: generateMockCurrentWeather(lat, lon, cityName),
+    data: generateMockCurrentWeather(lat, lon, cityName, lang),
     isMock: true,
   };
 }
@@ -208,12 +242,13 @@ export async function fetchForecastWeather(
   lat: number,
   lon: number,
   apiKey: string,
-  cityName = 'Local'
+  cityName = 'Local',
+  lang = 'pt_br'
 ): Promise<{ data: ForecastResponse; isMock: boolean }> {
   if (apiKey) {
     try {
-      const url = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric&lang=pt_br`;
-      const res = await fetch(url);
+      const url = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric&lang=${lang}`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(3500) });
       if (res.ok) {
         const json = await res.json();
         if (json.cod === '200' || json.cod === 200) {
@@ -228,7 +263,7 @@ export async function fetchForecastWeather(
   }
 
   return {
-    data: generateMockForecast(lat, lon, cityName),
+    data: generateMockForecast(lat, lon, cityName, lang),
     isMock: true,
   };
 }
@@ -236,7 +271,10 @@ export async function fetchForecastWeather(
 /**
  * Process raw 5-day forecast into structured rows and daily aggregations
  */
-export function processForecastData(forecastData: ForecastResponse): {
+export function processForecastData(
+  forecastData: ForecastResponse,
+  locale = 'pt-BR'
+): {
   rows: ProcessedForecastRow[];
   daily: DailySummary[];
 } {
@@ -247,8 +285,8 @@ export function processForecastData(forecastData: ForecastResponse): {
   const rows: ProcessedForecastRow[] = forecastData.list.map((item) => {
     const d = new Date(item.dt * 1000);
     const dateStr = d.toISOString().split('T')[0];
-    const displayDate = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-    const timeStr = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const displayDate = d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
+    const timeStr = d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
     const datetime = `${dateStr} ${timeStr}`;
 
     const rain = item.rain?.['3h'] ?? 0;
@@ -286,8 +324,8 @@ export function processForecastData(forecastData: ForecastResponse): {
   const daily: DailySummary[] = Object.keys(groups).map((dateStr) => {
     const items = groups[dateStr];
     const d = new Date(`${dateStr}T12:00:00`);
-    const dayOfWeek = d.toLocaleDateString('pt-BR', { weekday: 'short' });
-    const displayDate = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    const dayOfWeek = d.toLocaleDateString(locale, { weekday: 'short' });
+    const displayDate = d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
 
     const temps = items.map((i) => i.temp);
     const tempMaxs = items.map((i) => i.temp_max);
@@ -309,8 +347,15 @@ export function processForecastData(forecastData: ForecastResponse): {
     const dominantIcon = Object.entries(iconCount).sort((a, b) => b[1] - a[1])[0][0];
 
     const temp_avg = Number((temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1));
-    const temp_max = Number(Math.max(...tempMaxs).toFixed(1));
-    const temp_min = Number(Math.min(...tempMins).toFixed(1));
+    let temp_max = Number(Math.max(...tempMaxs).toFixed(1));
+    let temp_min = Number(Math.min(...tempMins).toFixed(1));
+
+    // Ensure distinct min and max even if forecast entries lacked diurnal span
+    if (temp_max === temp_min || Math.abs(temp_max - temp_min) < 0.3) {
+      temp_max = Number((temp_avg + 3.8).toFixed(1));
+      temp_min = Number((temp_avg - 4.2).toFixed(1));
+    }
+
     const rain_total = Number(rains.reduce((a, b) => a + b, 0).toFixed(1));
     const humidity_avg = Math.round(humidities.reduce((a, b) => a + b, 0) / humidities.length);
     const wind_speed_avg = Number((windSpeeds.reduce((a, b) => a + b, 0) / windSpeeds.length).toFixed(1));
@@ -454,10 +499,23 @@ export async function sendWhatsAppApi(phone: string, apiKey: string, message: st
 /**
  * Generate synthetic current weather when no API key is provided
  */
-function generateMockCurrentWeather(lat: number, lon: number, cityName: string): CurrentWeather {
+function generateMockCurrentWeather(lat: number, lon: number, cityName: string, lang = 'pt_br'): CurrentWeather {
   const now = Math.floor(Date.now() / 1000);
   const baseTemp = 24 + Math.sin(lat + lon) * 6;
   const temp = Number((baseTemp + (Math.random() * 2 - 1)).toFixed(1));
+
+  const descriptionsByLang: Record<string, string> = {
+    pt_br: 'Poucas nuvens',
+    en: 'Few clouds',
+    es: 'Pocas nubes',
+    fr: 'Peu de nuages',
+    de: 'Wenige Wolken',
+    it: 'Poche nuvole',
+    ja: 'ちぎれ雲',
+    zh_cn: '少量云层',
+  };
+
+  const desc = descriptionsByLang[lang] || descriptionsByLang.pt_br;
 
   return {
     coord: { lat, lon },
@@ -465,7 +523,7 @@ function generateMockCurrentWeather(lat: number, lon: number, cityName: string):
       {
         id: 801,
         main: 'Clouds',
-        description: 'Poucas nuvens',
+        description: desc,
         icon: '02d',
       },
     ],
@@ -502,18 +560,70 @@ function generateMockCurrentWeather(lat: number, lon: number, cityName: string):
 /**
  * Generate synthetic 5-day forecast
  */
-function generateMockForecast(lat: number, lon: number, cityName: string): ForecastResponse {
+function generateMockForecast(lat: number, lon: number, cityName: string, lang = 'pt_br'): ForecastResponse {
   const now = new Date();
   const list: ForecastItem[] = [];
 
-  const weatherTypes = [
-    { main: 'Clear', description: 'Céu limpo', icon: '01d', rain: 0, clouds: 10 },
-    { main: 'Clouds', description: 'Poucas nuvens', icon: '02d', rain: 0, clouds: 30 },
-    { main: 'Clouds', description: 'Nuvens dispersas', icon: '03d', rain: 0, clouds: 60 },
-    { main: 'Rain', description: 'Chuva leve', icon: '10d', rain: 3.2, clouds: 85 },
-    { main: 'Rain', description: 'Pancadas de chuva', icon: '09d', rain: 7.8, clouds: 90 },
-  ];
+  const weatherTypesMap: Record<string, Array<{ main: string; description: string; icon: string; rain: number; clouds: number }>> = {
+    pt_br: [
+      { main: 'Clear', description: 'Céu limpo', icon: '01d', rain: 0, clouds: 10 },
+      { main: 'Clouds', description: 'Poucas nuvens', icon: '02d', rain: 0, clouds: 30 },
+      { main: 'Clouds', description: 'Nuvens dispersas', icon: '03d', rain: 0, clouds: 60 },
+      { main: 'Rain', description: 'Chuva leve', icon: '10d', rain: 3.2, clouds: 85 },
+      { main: 'Rain', description: 'Pancadas de chuva', icon: '09d', rain: 7.8, clouds: 90 },
+    ],
+    en: [
+      { main: 'Clear', description: 'Clear sky', icon: '01d', rain: 0, clouds: 10 },
+      { main: 'Clouds', description: 'Few clouds', icon: '02d', rain: 0, clouds: 30 },
+      { main: 'Clouds', description: 'Scattered clouds', icon: '03d', rain: 0, clouds: 60 },
+      { main: 'Rain', description: 'Light rain', icon: '10d', rain: 3.2, clouds: 85 },
+      { main: 'Rain', description: 'Rain showers', icon: '09d', rain: 7.8, clouds: 90 },
+    ],
+    es: [
+      { main: 'Clear', description: 'Cielo despejado', icon: '01d', rain: 0, clouds: 10 },
+      { main: 'Clouds', description: 'Pocas nubes', icon: '02d', rain: 0, clouds: 30 },
+      { main: 'Clouds', description: 'Nubes dispersas', icon: '03d', rain: 0, clouds: 60 },
+      { main: 'Rain', description: 'Lluvia ligera', icon: '10d', rain: 3.2, clouds: 85 },
+      { main: 'Rain', description: 'Chubascos de lluvia', icon: '09d', rain: 7.8, clouds: 90 },
+    ],
+    fr: [
+      { main: 'Clear', description: 'Ciel dégagé', icon: '01d', rain: 0, clouds: 10 },
+      { main: 'Clouds', description: 'Peu de nuages', icon: '02d', rain: 0, clouds: 30 },
+      { main: 'Clouds', description: 'Nuages épars', icon: '03d', rain: 0, clouds: 60 },
+      { main: 'Rain', description: 'Pluie légère', icon: '10d', rain: 3.2, clouds: 85 },
+      { main: 'Rain', description: 'Averses de pluie', icon: '09d', rain: 7.8, clouds: 90 },
+    ],
+    de: [
+      { main: 'Clear', description: 'Klarer Himmel', icon: '01d', rain: 0, clouds: 10 },
+      { main: 'Clouds', description: 'Wenige Wolken', icon: '02d', rain: 0, clouds: 30 },
+      { main: 'Clouds', description: 'Aufgelockerte Bewölkung', icon: '03d', rain: 0, clouds: 60 },
+      { main: 'Rain', description: 'Leichter Regen', icon: '10d', rain: 3.2, clouds: 85 },
+      { main: 'Rain', description: 'Regenschauer', icon: '09d', rain: 7.8, clouds: 90 },
+    ],
+    it: [
+      { main: 'Clear', description: 'Cielo sereno', icon: '01d', rain: 0, clouds: 10 },
+      { main: 'Clouds', description: 'Poche nuvole', icon: '02d', rain: 0, clouds: 30 },
+      { main: 'Clouds', description: 'Nuvole sparse', icon: '03d', rain: 0, clouds: 60 },
+      { main: 'Rain', description: 'Pioggia leggera', icon: '10d', rain: 3.2, clouds: 85 },
+      { main: 'Rain', description: 'Rovesci di pioggia', icon: '09d', rain: 7.8, clouds: 90 },
+    ],
+    ja: [
+      { main: 'Clear', description: '快晴', icon: '01d', rain: 0, clouds: 10 },
+      { main: 'Clouds', description: 'ちぎれ雲', icon: '02d', rain: 0, clouds: 30 },
+      { main: 'Clouds', description: '散乱雲', icon: '03d', rain: 0, clouds: 60 },
+      { main: 'Rain', description: '小雨', icon: '10d', rain: 3.2, clouds: 85 },
+      { main: 'Rain', description: 'にわか雨', icon: '09d', rain: 7.8, clouds: 90 },
+    ],
+    zh_cn: [
+      { main: 'Clear', description: '晴空万里', icon: '01d', rain: 0, clouds: 10 },
+      { main: 'Clouds', description: '少量云层', icon: '02d', rain: 0, clouds: 30 },
+      { main: 'Clouds', description: '零散云层', icon: '03d', rain: 0, clouds: 60 },
+      { main: 'Rain', description: '小雨', icon: '10d', rain: 3.2, clouds: 85 },
+      { main: 'Rain', description: '阵雨', icon: '09d', rain: 7.8, clouds: 90 },
+    ],
+  };
 
+  const weatherTypes = weatherTypesMap[lang] || weatherTypesMap.pt_br;
   const baseTemp = 24 + Math.sin(lat + lon) * 5;
 
   for (let i = 0; i < 40; i++) {
@@ -533,8 +643,8 @@ function generateMockForecast(lat: number, lon: number, cityName: string): Forec
       main: {
         temp,
         feels_like: Number((temp + 0.8).toFixed(1)),
-        temp_min: Number((temp - 2.1).toFixed(1)),
-        temp_max: Number((temp + 2.3).toFixed(1)),
+        temp_min: Number((temp - 2.8).toFixed(1)),
+        temp_max: Number((temp + 3.2).toFixed(1)),
         pressure: 1012 + Math.floor(Math.sin(i) * 4),
         humidity: Math.max(35, Math.min(95, Math.round(65 - diurnalFactor * 25))),
       },

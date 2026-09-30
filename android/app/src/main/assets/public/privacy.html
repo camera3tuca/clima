@@ -3,103 +3,331 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Política de Privacidade - Clima & Radar PRO</title>
+  <title>Política de Privacidade / Privacy Policy - Clima & Radar PRO</title>
+  <meta name="description" content="Política de Privacidade oficial do aplicativo Clima & Radar PRO desenvolvido por ScienceBit para Google Play Store.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌦️</text></svg>">
   <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --bg: #090d16;
+      --card-bg: #0f172a;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --heading: #ffffff;
+      --accent: #38bdf8;
+    }
+    * {
+      box-sizing: border-box;
+    }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-      color: #1e293b;
-      background-color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      color: var(--text);
+      background-color: var(--bg);
       margin: 0;
       padding: 24px 16px;
     }
     .container {
-      max-width: 800px;
+      max-width: 840px;
       margin: 0 auto;
-      background: #ffffff;
-      padding: 32px 28px;
-      border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      background: var(--card-bg);
+      padding: 36px 30px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
     }
-    h1 {
-      color: #0f172a;
-      font-size: 26px;
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 12px;
-      margin-top: 0;
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
     }
-    h2 {
-      color: #0284c7;
-      font-size: 18px;
-      margin-top: 24px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    p, li {
-      font-size: 15px;
-      color: #334155;
+    .brand-icon {
+      font-size: 32px;
     }
-    ul {
-      padding-left: 20px;
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
     }
-    .badge {
+    .brand-badge {
       display: inline-block;
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 4px 10px;
+      background: rgba(2, 132, 199, 0.2);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .lang-switcher {
+      display: flex;
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 14px;
       border-radius: 6px;
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    h1 {
+      color: var(--heading);
+      font-size: 26px;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    h2 {
+      color: var(--accent);
+      font-size: 19px;
+      margin-top: 28px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+      padding-bottom: 6px;
+    }
+    p, li {
+      font-size: 14.5px;
+      color: var(--text);
+    }
+    ul {
+      padding-left: 22px;
+      margin: 8px 0;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    strong {
+      color: #ffffff;
+    }
+    .meta-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin: 18px 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .meta-box p {
+      margin: 4px 0;
+    }
+    .meta-box strong {
+      color: var(--text);
+    }
+    .contact-card {
+      background: #131c31;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 20px;
     }
     .footer {
-      margin-top: 32px;
-      padding-top: 16px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 13px;
-      color: #64748b;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
       text-align: center;
+    }
+    .hidden {
+      display: none;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <span class="badge">Clima & Radar PRO</span>
-    <h1>Política de Privacidade</h1>
-    <p><strong>Última atualização:</strong> 31 de Agosto de 2026</p>
+    <div class="header-bar">
+      <div class="brand">
+        <span class="brand-icon">🌦️</span>
+        <div>
+          <h1 class="brand-title">Clima & Radar <span class="brand-badge">PRO</span></h1>
+          <span style="font-size: 12px; color: var(--text-muted);">Desenvolvido por ScienceBit • Google Play Store</span>
+        </div>
+      </div>
+      <div class="lang-switcher">
+        <button id="btn-pt" class="lang-btn active" onclick="setLang('pt')">🇧🇷 Português</button>
+        <button id="btn-en" class="lang-btn" onclick="setLang('en')">🇺🇸 English</button>
+      </div>
+    </div>
 
-    <p>A sua privacidade é de extrema importância para nós. Esta Política de Privacidade explica como o aplicativo <strong>Clima & Radar PRO</strong> (desenvolvido por ScienceBit) coleta, utiliza e protege suas informações ao utilizar nossos serviços.</p>
+    <!-- PORTUGUESE VERSION -->
+    <div id="content-pt">
+      <h1>Política de Privacidade de Dados do Usuário</h1>
+      
+      <div class="meta-box">
+        <p><strong>Aplicativo:</strong> Clima & Radar PRO (Pacote: <code>com.sciencebit.climaradarpro</code>)</p>
+        <p><strong>Desenvolvedor / Entidade:</strong> ScienceBit</p>
+        <p><strong>E-mail de Contato do Encarregado de Dados:</strong> <a href="mailto:camera3.tuca@gmail.com" style="color: var(--accent);">camera3.tuca@gmail.com</a></p>
+        <p><strong>Última Atualização:</strong> 26 de Setembro de 2026</p>
+      </div>
 
-    <h2>1. Informações Coletadas</h2>
-    <p>Para fornecer previsões meteorológicas precisas, mapas de satélite e radares em tempo real, o aplicativo pode solicitar acesso a:</p>
-    <ul>
-      <li><strong>Dados de Localização Geográfica (GPS e Rede):</strong> Coletamos sua localização aproximada ou precisa apenas quando você autoriza expressamente, exclusivamente com a finalidade de exibir o clima local e previsões meteorológicas em sua região. Não rastreamos sua localização em segundo plano sem consentimento.</li>
-      <li><strong>Dados de Uso e Desempenho:</strong> Informações técnicas anônimas sobre o dispositivo (como modelo, versão do sistema operacional e relatórios de falhas) para garantir a estabilidade do app.</li>
-    </ul>
+      <p>A sua privacidade e a transparência no tratamento de dados são prioridades fundamentais para a <strong>ScienceBit</strong>. Esta Política de Privacidade descreve com clareza quais dados o aplicativo <strong>Clima & Radar PRO</strong> coleta, como são utilizados, os métodos de proteção empregados e os seus direitos, em conformidade com as diretrizes do Google Play Developer Program e a Lei Geral de Proteção de Dados (LGPD/GDPR).</p>
 
-    <h2>2. Uso das Informações</h2>
-    <p>Os dados coletados são utilizados unicamente para:</p>
-    <ul>
-      <li>Exibir a previsão meteorológica, umidade, índice UV e ventos locais da sua cidade.</li>
-      <li>Carregar as camadas de radar meteorológico Doppler e imagens de satélite correspondentes.</li>
-      <li>Alertar sobre condições meteorológicas severas ou mudanças bruscas de tempo.</li>
-    </ul>
+      <h2>1. Dados de Localização Geográfica (GPS e Rede)</h2>
+      <p>O aplicativo solicita acesso às permissões de localização do dispositivo (<code>ACCESS_FINE_LOCATION</code> e <code>ACCESS_COARSE_LOCATION</code>) estritamente enquanto o aplicativo está em primeiro plano e em uso pelo usuário.</p>
+      <ul>
+        <li><strong>Finalidade Exclusiva:</strong> Obter as coordenadas de latitude e longitude atuais para consultar em tempo real a previsão meteorológica, umidade, radar Doppler de chuva e imagens de satélite hiperlocais para a sua cidade ou região imediata.</li>
+        <li><strong>Sem Rastreamento em Segundo Plano:</strong> Não rastreamos, não gravamos e não coletamos a localização geográfica quando o aplicativo está fechado ou em segundo plano (<code>ACCESS_BACKGROUND_LOCATION</code> não é solicitado nem utilizado).</li>
+        <li><strong>Sem Venda de Dados:</strong> Suas coordenadas jamais são vendidas, compartilhadas ou transferidas para corretores de dados, empresas de anúncios comportamentais ou redes de terceiros.</li>
+        <li><strong>Opção sem GPS:</strong> O usuário pode a qualquer momento recusar a permissão de localização e pesquisar cidades manualmente pelo campo de busca.</li>
+      </ul>
 
-    <h2>3. Compartilhamento de Dados</h2>
-    <p>O <strong>Clima & Radar PRO</strong> não vende, aluga ou comercializa seus dados pessoais a terceiros. As coordenadas geográficas anônimas são enviadas de forma segura e criptografada (HTTPS) aos provedores de dados meteorológicos para obter a previsão do tempo.</p>
+      <h2>2. Serviços e APIs de Terceiros Conectados</h2>
+      <p>Para fornecer previsões atmosféricas precisas em tempo real, o aplicativo realiza requisições criptografadas (HTTPS/TLS) para provedores meteorológicos e de mapeamento reconhecidos:</p>
+      <ul>
+        <li><strong>OpenWeatherMap API:</strong> Fornece dados numéricos de temperatura, vento, pressão, umidade e previsões horárias de 5 dias. As coordenadas são enviadas de forma anônima via chamada de API.</li>
+        <li><strong>RainViewer:</strong> Fornece camadas de radar Doppler e imagens de satélite meteorológicas em tempo real.</li>
+        <li><strong>Leaflet / Esri / OpenStreetMap:</strong> Fornece as camadas base dos mapas geográficos.</li>
+        <li><strong>Google Play In-App Billing:</strong> Processa com segurança assinaturas e compras da versão PRO. Todas as transações financeiras são tratadas diretamente pela infraestrutura segura do Google Play. Nenhum dado de cartão de crédito é coletado ou armazenado pelo app.</li>
+      </ul>
 
-    <h2>4. Armazenamento e Segurança</h2>
-    <p>Empregamos padrões rígidos de segurança da informação e protocolos de criptografia SSL/TLS para proteger todas as comunicações entre o app e os servidores de dados meteorológicos.</p>
+      <h2>3. Armazenamento Local e Preferências</h2>
+      <p>O aplicativo armazena preferências de uso exclusivamente na memória local do seu próprio aparelho (LocalStorage / SharedPreferences):</p>
+      <ul>
+        <li>Unidade de temperatura escolhida (°C ou °F).</li>
+        <li>Idioma preferido selecionado na interface (ex: Português, Inglês, Espanhol, etc.).</li>
+        <li>Chave de API OpenWeather personalizada opcional inserida pelo usuário.</li>
+        <li>Status da ativação da licença PRO.</li>
+      </ul>
+      <p>Estes dados residem exclusivamente no seu telefone e podem ser apagados a qualquer momento limpando os dados do aplicativo nas Configurações do Android.</p>
 
-    <h2>5. Seus Direitos e Controle</h2>
-    <p>Você pode a qualquer momento revogar a permissão de localização nas configurações do seu dispositivo Android ou pesquisar cidades manualmente sem compartilhar sua localização GPS.</p>
+      <h2>4. Retenção e Exclusão de Dados</h2>
+      <p>Uma vez que o <strong>Clima & Radar PRO</strong> não cria contas de usuário baseadas em senha nem armazena bancos de dados externos de usuários com dados pessoais identificáveis, não mantemos perfis permanentes de localização.</p>
+      <p>Caso você tenha entrado em contato conosco por e-mail para suporte técnico e deseje a exclusão de qualquer registro de conversa, basta enviar uma solicitação para <strong>camera3.tuca@gmail.com</strong> com o assunto "Exclusão de Dados" e atenderemos a solicitação em até 5 dias úteis.</p>
 
-    <h2>6. Contato</h2>
-    <p>Em caso de dúvidas ou solicitações sobre esta Política de Privacidade, entre em contato conosco:</p>
-    <p><strong>E-mail de Suporte:</strong> camera3.tuca@gmail.com<br>
-    <strong>Desenvolvedor:</strong> ScienceBit</p>
+      <h2>5. Privacidade Infantil (COPPA / GDPR-K)</h2>
+      <p>O aplicativo é voltado para o público geral e não coleta intencionalmente informações pessoais de crianças menores de 13 anos. Se você é pai, mãe ou responsável e acredita que seu filho forneceu informações sem seu consentimento, entre em contato para remoção imediata.</p>
+
+      <h2>6. Segurança da Informação</h2>
+      <p>Todas as comunicações entre o aplicativo e as APIs externas ocorrem através de conexões protegidas por criptografia moderna SSL/TLS (HTTPS), impedindo interceptações não autorizadas.</p>
+
+      <h2>7. Contato e Responsável pelo Tratamento de Dados</h2>
+      <div class="contact-card">
+        <p><strong>Desenvolvedor Responsável:</strong> ScienceBit</p>
+        <p><strong>E-mail de Suporte e Privacidade:</strong> <a href="mailto:camera3.tuca@gmail.com" style="color: var(--accent);">camera3.tuca@gmail.com</a></p>
+        <p><strong>País:</strong> Brasil</p>
+      </div>
+    </div>
+
+    <!-- ENGLISH VERSION -->
+    <div id="content-en" class="hidden">
+      <h1>User Data Privacy Policy</h1>
+      
+      <div class="meta-box">
+        <p><strong>Application:</strong> Weather & Radar PRO (Clima & Radar PRO) • Package: <code>com.sciencebit.climaradarpro</code></p>
+        <p><strong>Developer / Organization:</strong> ScienceBit</p>
+        <p><strong>Privacy & Data Protection Contact:</strong> <a href="mailto:camera3.tuca@gmail.com" style="color: var(--accent);">camera3.tuca@gmail.com</a></p>
+        <p><strong>Last Updated:</strong> September 26, 2026</p>
+      </div>
+
+      <p>Your privacy and trust are paramount to <strong>ScienceBit</strong>. This Privacy Policy clearly describes what data the <strong>Weather & Radar PRO</strong> application collects, how it is handled, our security measures, and your rights, in strict adherence to Google Play Developer Policies and global data privacy standards (GDPR, CCPA, LGPD).</p>
+
+      <h2>1. Location Data Collection (GPS and Network)</h2>
+      <p>Weather & Radar PRO requests access to location permissions (<code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code>) strictly while the application is active in the foreground.</p>
+      <ul>
+        <li><strong>Specific Purpose:</strong> We access your approximate or precise geographical coordinates solely to fetch hyper-local real-time weather observations, Doppler rain radar layers, orbital satellite cloud imagery, and hourly forecasts for your immediate vicinity.</li>
+        <li><strong>No Background Tracking:</strong> We do NOT collect, record, or track your location when the app is closed or running in the background. Background location (<code>ACCESS_BACKGROUND_LOCATION</code>) is neither requested nor used.</li>
+        <li><strong>No Data Sales:</strong> Your location coordinates are never sold, rented, or transferred to third-party data brokers, behavioral advertising networks, or marketing companies.</li>
+        <li><strong>Manual Search Option:</strong> You may deny location permissions at any time and search for any city globally using the in-app search feature.</li>
+      </ul>
+
+      <h2>2. Third-Party Meteorological Services and APIs</h2>
+      <p>To deliver high-precision weather forecasts, the app transmits encrypted HTTPS requests to industry-standard weather and mapping providers:</p>
+      <ul>
+        <li><strong>OpenWeatherMap API:</strong> Provides atmospheric telemetry (temperature, wind speed, barometric pressure, humidity, and 5-day forecasts). Coordinates are sent anonymously via secure API calls.</li>
+        <li><strong>RainViewer:</strong> Serves real-time Doppler radar animations and satellite infrared imagery tiles.</li>
+        <li><strong>Leaflet / Esri / OpenStreetMap:</strong> Delivers base geographical map cartography.</li>
+        <li><strong>Google Play In-App Billing:</strong> Securely processes optional PRO subscriptions and one-time purchases. All financial billing is handled directly through Google Play’s payment gateway. We never view, collect, or store credit card or payment credentials.</li>
+      </ul>
+
+      <h2>3. Local Device Storage and Preferences</h2>
+      <p>The application stores user preferences locally on your physical device storage (LocalStorage / SharedPreferences):</p>
+      <ul>
+        <li>Selected temperature measurement unit (Celsius or Fahrenheit).</li>
+        <li>Selected interface language (e.g., English, Portuguese, Spanish, French, German, Italian, Japanese, Chinese).</li>
+        <li>Optional personal OpenWeather API key if provided by the user.</li>
+        <li>PRO feature activation state.</li>
+      </ul>
+      <p>This data remains strictly on your device and can be erased at any time by clearing application data in Android System Settings.</p>
+
+      <h2>4. Data Retention and Deletion Requests</h2>
+      <p>Because <strong>Weather & Radar PRO</strong> does not require user accounts, passwords, or personal login profiles, we do not store personal identifiable location histories on remote databases.</p>
+      <p>If you have communicated with our developer support via email and wish to request deletion of any support correspondence, please contact <strong>camera3.tuca@gmail.com</strong> with the subject line "Data Deletion Request" and we will fulfill your request within 5 business days.</p>
+
+      <h2>5. Children's Privacy (COPPA / GDPR-K)</h2>
+      <p>Our app is intended for general audiences and does not knowingly collect personal information from children under the age of 13. If you believe your child has inadvertently provided personal information, please contact us immediately for prompt deletion.</p>
+
+      <h2>6. Security</h2>
+      <p>All network communications between the mobile application and backend weather services employ industry-standard TLS/SSL (HTTPS) cryptographic protocols to protect data in transit against unauthorized interception.</p>
+
+      <h2>7. Developer Contact Information</h2>
+      <div class="contact-card">
+        <p><strong>Developer:</strong> ScienceBit</p>
+        <p><strong>Support & Privacy Inquiries:</strong> <a href="mailto:camera3.tuca@gmail.com" style="color: var(--accent);">camera3.tuca@gmail.com</a></p>
+        <p><strong>Country:</strong> Brazil</p>
+      </div>
+    </div>
 
     <div class="footer">
-      &copy; 2026 Clima & Radar PRO - ScienceBit. Todos os direitos reservados.
+      &copy; 2026 Clima & Radar PRO • ScienceBit. All rights reserved. • Disponível na Google Play Store.
     </div>
   </div>
+
+  <script>
+    function setLang(lang) {
+      const ptContent = document.getElementById('content-pt');
+      const enContent = document.getElementById('content-en');
+      const btnPt = document.getElementById('btn-pt');
+      const btnEn = document.getElementById('btn-en');
+
+      if (lang === 'en') {
+        ptContent.classList.add('hidden');
+        enContent.classList.remove('hidden');
+        btnPt.classList.remove('active');
+        btnEn.classList.add('active');
+        document.documentElement.lang = 'en';
+      } else {
+        enContent.classList.add('hidden');
+        ptContent.classList.remove('hidden');
+        btnEn.classList.remove('active');
+        btnPt.classList.add('active');
+        document.documentElement.lang = 'pt-BR';
+      }
+    }
+
+    // Auto-detect browser language
+    try {
+      const navLang = (navigator.language || navigator.userLanguage || 'pt').toLowerCase();
+      if (navLang.startsWith('en')) {
+        setLang('en');
+      }
+    } catch(e) {}
+  </script>
 </body>
 </html>
