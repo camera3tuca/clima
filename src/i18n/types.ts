@@ -110,6 +110,14 @@ export interface TranslationDictionary {
     moderateRain: string;
     heavyRain: string;
     extremeRain: string;
+    satelliteNasa?: string;
+    radarOperational?: string;
+    radarScanning?: string;
+    noRainDetected?: string;
+    viewStorms?: string;
+    recenterCity?: string;
+    colorPalette?: string;
+    liveScan?: string;
   };
   // Analytics & Charts
   charts: {

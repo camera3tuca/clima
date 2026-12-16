@@ -19,24 +19,55 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 function detectBrowserLanguage(): SupportedLanguage {
   try {
+    // 1. If user previously chose a language in settings, respect their choice
     const saved = localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null;
     if (saved && translations[saved]) {
       return saved;
     }
 
-    const navLang = (navigator.language || navigator.languages?.[0] || 'pt').toLowerCase();
-    if (navLang.startsWith('en')) return 'en';
-    if (navLang.startsWith('es')) return 'es';
-    if (navLang.startsWith('fr')) return 'fr';
-    if (navLang.startsWith('de')) return 'de';
-    if (navLang.startsWith('it')) return 'it';
-    if (navLang.startsWith('ja')) return 'ja';
-    if (navLang.startsWith('zh')) return 'zh';
-    if (navLang.startsWith('pt')) return 'pt';
+    // 2. Collect all candidate language tags from the environment
+    // Checks navigator.languages (array of preferred languages), navigator.language,
+    // and older browser/Android webview properties (userLanguage, browserLanguage)
+    const candidates: string[] = [];
+    if (Array.isArray(navigator.languages)) {
+      candidates.push(...navigator.languages);
+    }
+    if (navigator.language) {
+      candidates.push(navigator.language);
+    }
+    const navAny = navigator as Record<string, any>;
+    if (navAny.userLanguage) candidates.push(navAny.userLanguage);
+    if (navAny.browserLanguage) candidates.push(navAny.browserLanguage);
+    if (navAny.systemLanguage) candidates.push(navAny.systemLanguage);
+
+    // 3. Scan candidates in order of user's priority
+    for (const raw of candidates) {
+      if (!raw || typeof raw !== 'string') continue;
+      const lower = raw.trim().toLowerCase();
+
+      // Check Portuguese (pt, pt-BR, pt-PT)
+      if (lower.startsWith('pt')) return 'pt';
+      // Check English (en, en-US, en-GB, en-AU, etc.)
+      if (lower.startsWith('en')) return 'en';
+      // Check Spanish (es, es-ES, es-MX, es-AR, etc.)
+      if (lower.startsWith('es')) return 'es';
+      // Check French (fr, fr-FR, fr-CA, etc.)
+      if (lower.startsWith('fr')) return 'fr';
+      // Check German (de, de-DE, de-AT, de-CH)
+      if (lower.startsWith('de')) return 'de';
+      // Check Italian (it, it-IT)
+      if (lower.startsWith('it')) return 'it';
+      // Check Japanese (ja, ja-JP)
+      if (lower.startsWith('ja')) return 'ja';
+      // Check Chinese (zh, zh-CN, zh-TW, etc.)
+      if (lower.startsWith('zh')) return 'zh';
+    }
   } catch (e) {
-    console.warn('Could not detect browser language:', e);
+    console.warn('Could not detect device language:', e);
   }
-  return 'pt';
+
+  // 4. Default to English for international users if no match found
+  return 'en';
 }
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {

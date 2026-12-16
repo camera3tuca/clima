@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && node scripts/package-html-zip.cjs",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "lint": "tsc --noEmit",
     "cap:sync": "npm run build && npx cap sync",
@@ -31,11 +31,13 @@
     "@types/node": "^26.4.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-legacy": "^8.2.3",
     "@vitejs/plugin-react": "^4.3.4",
     "archiver": "^8.0.0",
     "jszip": "^3.10.1",
     "sharp": "^0.35.4",
     "tailwindcss": "^4.0.0",
+    "terser": "^5.51.2",
     "typescript": "^5.7.0",
     "vite": "^6.1.0"
   }

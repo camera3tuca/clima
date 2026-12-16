@@ -45,3 +45,24 @@
   background: #1e293b !important;
 }
 
+/* Doppler Radar Live Animation Styles */
+@keyframes radar-dish-sweep {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.radar-sweep-beam {
+  animation: radar-dish-sweep 3s linear infinite;
+  transform-origin: center center;
+}
+
+@keyframes radar-pulse-wave {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  50% { opacity: 0.4; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.radar-pulse-ring {
+  animation: radar-pulse-wave 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+

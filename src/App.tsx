@@ -18,6 +18,7 @@ import {
 import { Header } from './components/Header';
 import { CurrentWeatherCard } from './components/CurrentWeatherCard';
 import { SatelliteMapSection } from './components/SatelliteMapSection';
+import { ProIntelligenceSection } from './components/ProIntelligenceSection';
 import { ChartsSection } from './components/ChartsSection';
 import { RawDataTable } from './components/RawDataTable';
 import { WhatsAppModal } from './components/WhatsAppModal';
@@ -27,6 +28,10 @@ import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
 import { ApkExportModal } from './components/ApkExportModal';
 import { WalkthroughModal } from './components/WalkthroughModal';
 import { RateAppModal } from './components/RateAppModal';
+import { PlayStoreReviewCard } from './components/PlayStoreReviewCard';
+import { WhatsAppFloatingButton } from './components/WhatsAppFloatingButton';
+import { shouldShowReviewPrompt } from './services/inAppReviewService';
+import { isNativeAndroidBillingAvailable, restorePlayPurchases } from './services/playBillingService';
 import { MobileNavBar, MobileTab } from './components/MobileNavBar';
 import { InstallPwaPrompt } from './components/InstallPwaPrompt';
 import { ScienceBitLogo } from './components/ScienceBitLogo';
@@ -71,16 +76,80 @@ const AppContent: React.FC = () => {
   const [isWhatsAppOpen, setIsWhatsAppOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isProModalOpen, setIsProModalOpen] = useState(false);
-  const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
-  const [isApkModalOpen, setIsApkModalOpen] = useState(false);
+  const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(() => {
+    try {
+      const fullUrl = (window.location.pathname + window.location.hash + window.location.search).toLowerCase();
+      return fullUrl.includes('privac');
+    } catch {
+      return false;
+    }
+  });
+  const [isApkModalOpen, setIsApkModalOpen] = useState<boolean>(() => {
+    try {
+      const search = window.location.search || '';
+      const params = new URLSearchParams(search);
+      return (
+        params.get('ads') === 'true' ||
+        params.get('ads') === '1' ||
+        params.get('apk') === '1' ||
+        params.get('zip') === '1' ||
+        params.get('download') === '1' ||
+        params.get('export') === '1'
+      );
+    } catch {
+      return false;
+    }
+  });
   const [isWalkthroughOpen, setIsWalkthroughOpen] = useState(false);
   const [isRateAppOpen, setIsRateAppOpen] = useState(false);
 
+  // Listen to hash / url changes for #privacidade or #privacy
+  useEffect(() => {
+    const handleUrlCheck = () => {
+      const fullUrl = (window.location.pathname + window.location.hash + window.location.search).toLowerCase();
+      if (fullUrl.includes('privac')) {
+        setIsPrivacyModalOpen(true);
+      }
+    };
+    window.addEventListener('hashchange', handleUrlCheck);
+    window.addEventListener('popstate', handleUrlCheck);
+    return () => {
+      window.removeEventListener('hashchange', handleUrlCheck);
+      window.removeEventListener('popstate', handleUrlCheck);
+    };
+  }, []);
+
+  // Smart In-App Review trigger: after 45 seconds of app usage, gently offer review if eligible
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (shouldShowReviewPrompt()) {
+        setIsRateAppOpen(true);
+      }
+    }, 45000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Verify real Google Play Billing entitlement on native Android startup
+  useEffect(() => {
+    if (!isNativeAndroidBillingAvailable()) return;
+    let cancelled = false;
+    restorePlayPurchases().then((result) => {
+      if (!cancelled && !result.error) {
+        setIsProUser(result.isPro);
+        localStorage.setItem('weather_pro_user', String(result.isPro));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const apiKey = getStoredApiKey();
 
-  const handleUpgradeToPro = () => {
-    setIsProUser(true);
-    localStorage.setItem('weather_pro_user', 'true');
+  const handleUpgradeToPro = (target?: boolean) => {
+    const next = target !== undefined ? target : true;
+    setIsProUser(next);
+    localStorage.setItem('weather_pro_user', String(next));
   };
 
   // Load weather data for a given location, using the active language
@@ -198,7 +267,6 @@ const AppContent: React.FC = () => {
         lastUpdated={lastUpdated}
         isProUser={isProUser}
         onOpenProModal={() => setIsProModalOpen(true)}
-        onOpenApkModal={() => setIsApkModalOpen(true)}
         onOpenRateApp={() => setIsRateAppOpen(true)}
         onOpenWalkthrough={() => setIsWalkthroughOpen(true)}
       />
@@ -241,12 +309,35 @@ const AppContent: React.FC = () => {
           </div>
         )}
 
+        {/* Featured Google Play In-App Review Showcase */}
+        {currentWeather && (
+          <div className={activeMobileTab !== 'overview' ? 'hidden md:block' : ''}>
+            <PlayStoreReviewCard onOpenDirectModal={() => setIsRateAppOpen(true)} />
+          </div>
+        )}
+
         {/* Satellite Imagery & Live Radar */}
         {currentWeather && (
           <div className={activeMobileTab !== 'satellite' && activeMobileTab !== 'overview' ? 'hidden md:block' : ''}>
             <SatelliteMapSection
               location={currentLocation}
               apiKey={apiKey}
+              isProUser={isProUser}
+              onOpenProModal={() => setIsProModalOpen(true)}
+            />
+          </div>
+        )}
+
+        {/* PRO Weather Intelligence Hub (14-Day AI, Agro, Outdoor, Storm Siren) */}
+        {currentWeather && (
+          <div className={activeMobileTab !== 'overview' ? 'hidden md:block' : ''}>
+            <ProIntelligenceSection
+              isProUser={isProUser}
+              onOpenProModal={() => setIsProModalOpen(true)}
+              currentWeather={currentWeather}
+              dailySummaries={dailySummaries}
+              tempUnit={tempUnit}
+              cityName={currentLocation.city}
             />
           </div>
         )}
@@ -307,8 +398,18 @@ const AppContent: React.FC = () => {
             </div>
             <div className="hidden sm:block text-slate-700">•</div>
             <div className="flex items-center gap-2">
-              <span className="text-slate-500">{t.common.developedBy}:</span>
-              <ScienceBitLogo theme="dark" size="sm" />
+              <span className="text-slate-500 text-xs">{t.common.developedBy}:</span>
+              <ScienceBitLogo theme="dark" size="sm" showComputer={true} />
+            </div>
+            <div className="hidden sm:block text-slate-700">•</div>
+            <div className="flex items-center">
+              <button
+                onClick={() => setIsApkModalOpen(true)}
+                title="Abrir painel de download do ZIP e arquivos da loja"
+                className="text-slate-500 hover:text-sky-400 hover:underline font-mono text-xs cursor-pointer transition-colors"
+              >
+                v1.0.3
+              </button>
             </div>
           </div>
           <div className="text-slate-500 text-xs">
@@ -318,6 +419,9 @@ const AppContent: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {/* Floating WhatsApp Action Button - (62) 94263-2021 */}
+      <WhatsAppFloatingButton />
 
       {/* Native Mobile Bottom Nav Bar */}
       <MobileNavBar
@@ -363,6 +467,7 @@ const AppContent: React.FC = () => {
       <PrivacyPolicyModal
         isOpen={isPrivacyModalOpen}
         onClose={() => setIsPrivacyModalOpen(false)}
+        isDevMode={false}
       />
 
       {/* APK & Google Play Assistant Modal */}

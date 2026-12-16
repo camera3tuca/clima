@@ -10,14 +10,13 @@ import {
   Check,
   Globe,
   Crown,
-  Smartphone,
   Star,
   HelpCircle
 } from 'lucide-react';
 import { WeatherLocation } from '../types/weather';
 import { searchLocation } from '../services/weatherService';
-import { ScienceBitLogo } from './ScienceBitLogo';
 import { LanguageSelector } from './LanguageSelector';
+import { ScienceBitLogo } from './ScienceBitLogo';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface HeaderProps {
@@ -35,7 +34,6 @@ interface HeaderProps {
   lastUpdated: Date | null;
   isProUser: boolean;
   onOpenProModal: () => void;
-  onOpenApkModal?: () => void;
   onOpenRateApp?: () => void;
   onOpenWalkthrough?: () => void;
 }
@@ -54,7 +52,6 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleUnit,
   isProUser,
   onOpenProModal,
-  onOpenApkModal,
   onOpenRateApp,
   onOpenWalkthrough,
 }) => {
@@ -108,15 +105,15 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="text-xl">🌦️</span>
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <h1 className="font-bold text-lg text-slate-100 tracking-tight flex items-center gap-1.5">
                   {t.header.title}
                   <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-amber-300 border border-amber-500/40">
                     {t.header.proBadge}
                   </span>
                 </h1>
-                <div className="hidden sm:flex items-center pl-2.5 border-l border-slate-700/80">
-                  <ScienceBitLogo theme="dark" size="sm" />
+                <div className="flex items-center pl-2 border-l border-slate-700/80">
+                  <ScienceBitLogo theme="dark" size="sm" showComputer={true} />
                 </div>
               </div>
               <div className="flex items-center gap-1.5 text-xs text-slate-400">
@@ -128,10 +125,6 @@ export const Header: React.FC<HeaderProps> = ({
                 {currentLocation.country && (
                   <span className="text-slate-400">({currentLocation.country})</span>
                 )}
-                <span className="sm:hidden text-slate-600">•</span>
-                <span className="sm:hidden text-[10px] text-sky-400 font-bold tracking-wider">
-                  SCIENCEBIT
-                </span>
               </div>
             </div>
           </div>
@@ -141,16 +134,6 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Language Picker on Mobile */}
             <LanguageSelector compact />
 
-            {onOpenApkModal && (
-              <button
-                id="mobile-apk-btn"
-                onClick={onOpenApkModal}
-                title={t.header.exportApk}
-                className="p-2 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 transition-colors"
-              >
-                <Smartphone className="w-4 h-4" />
-              </button>
-            )}
             <button
               id="mobile-pro-btn"
               onClick={onOpenProModal}
@@ -262,19 +245,6 @@ export const Header: React.FC<HeaderProps> = ({
             <Crown className="w-3.5 h-3.5" />
             <span>{isProUser ? t.header.proActive : t.header.upgradePro}</span>
           </button>
-
-          {/* APK & Google Play Assistant */}
-          {onOpenApkModal && (
-            <button
-              id="apk-export-btn"
-              onClick={onOpenApkModal}
-              title={t.header.exportApk}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 font-semibold text-xs transition-all shadow-sm cursor-pointer"
-            >
-              <Smartphone className="w-3.5 h-3.5 text-sky-400" />
-              <span>{t.header.exportApk}</span>
-            </button>
-          )}
 
           {/* WhatsApp / Social Report Generator */}
           <button

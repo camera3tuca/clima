@@ -10,8 +10,8 @@ import {
   Star, 
   ExternalLink
 } from 'lucide-react';
-import { ScienceBitLogo } from './ScienceBitLogo';
 import { useLanguage } from '../i18n/LanguageContext';
+import { ScienceBitLogo } from './ScienceBitLogo';
 
 interface WalkthroughModalProps {
   isOpen: boolean;
@@ -109,7 +109,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
         {/* Top Header */}
         <div className="bg-slate-800/90 border-b border-slate-700/60 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <ScienceBitLogo theme="dark" size="sm" />
+            <ScienceBitLogo theme="dark" size="sm" showComputer={true} />
             <span className="text-xs text-slate-400">• {t.header.tour}</span>
           </div>
 
