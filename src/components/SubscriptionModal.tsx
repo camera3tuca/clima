@@ -118,8 +118,8 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
     setStatusNotice({
       type: 'info',
       text: isPt
-        ? 'Abrimos o Clima & Radar PRO no Google Play. As assinaturas são processadas com segurança pelo aplicativo Android.'
-        : 'Opened Weather & Radar PRO on Google Play. Subscriptions are securely processed in the Android app.',
+        ? 'Abrimos o Clima PRO - ScienceBit no Google Play. As assinaturas são processadas com segurança pelo aplicativo Android.'
+        : 'Opened Clima PRO - ScienceBit on Google Play. Subscriptions are securely processed in the Android app.',
     });
   };
 
@@ -183,7 +183,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           <div className="text-center space-y-2 pt-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold uppercase tracking-wider">
               <Crown className="w-3.5 h-3.5" />
-              <span>{isPt ? 'Clima & Radar PRO • ScienceBit VIP' : 'Weather & Radar PRO • ScienceBit VIP'}</span>
+              <span>Clima PRO • ScienceBit VIP</span>
             </div>
 
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">

@@ -46,14 +46,14 @@ function generateFeatureGraphicEn(outputPath) {
 
   // Left Side: Typography and Branding
   ctx.save();
-  ctx.font = 'bold 50px sans-serif';
+  ctx.font = 'bold 48px sans-serif';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('Weather & Radar PRO', 64, 180);
+  ctx.fillText('Clima PRO - ScienceBit', 64, 180);
 
   // Subtitle / Tagline
   ctx.font = '500 24px sans-serif';
   ctx.fillStyle = '#bae6fd';
-  ctx.fillText('Hyperlocal Forecast, Doppler Radar & Alerts', 66, 230);
+  ctx.fillText('Hyperlocal Forecast, Live Maps & Storm Alerts', 66, 230);
 
   // Feature Badges
   const badges = ['🛰️ HD Satellite', '⚡ Real-Time Alerts', '📊 24h Trends', '📱 Instant Reports'];
@@ -162,8 +162,8 @@ function generatePhoneScreenshotEn(outputPath, screenTitle, badge, tempText, con
   ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
   ctx.fillRect(0, 0, width, 140);
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 36px sans-serif';
-  ctx.fillText('Weather & Radar PRO', 60, 90);
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText('Clima PRO - ScienceBit', 60, 90);
 
   // Feature Badge & Title
   ctx.save();
@@ -566,36 +566,48 @@ async function main() {
     compressionOptions: { level: 9 }
   });
 
+  const distDir = path.join(__dirname, '..', 'dist');
+  if (!fs.existsSync(distDir)) fs.mkdirSync(distDir, { recursive: true });
+
   const zipPath = path.join(publicDir, 'play-store-assets-en.zip');
   fs.writeFileSync(zipPath, zipBuffer);
+  fs.writeFileSync(path.join(distDir, 'play-store-assets-en.zip'), zipBuffer);
+
+  // Sync EN png files to dist as well
+  for (const fname of ['feature-graphic-en.png', 'screenshot-1-en.png', 'screenshot-2-en.png', 'screenshot-3-en.png', 'screenshot-4-en.png']) {
+    const src = path.join(publicDir, fname);
+    if (fs.existsSync(src)) {
+      fs.copyFileSync(src, path.join(distDir, fname));
+    }
+  }
   console.log(`Created English Assets Zip: ${zipPath} (${zipBuffer.length} bytes)`);
 
-  // 4. Update src/lib/iconData.ts with both Portuguese and English base64 paths
+  // 4. Keep src/lib/iconData.ts complete with both PT and EN zips
   const libDir = path.join(__dirname, '..', 'src', 'lib');
-  const iconDataContent = `// Static image paths for Play Store export assets located in /public
+  const iconDataContent = `// Image asset URLs served directly from /public
 export const ICON_512_BASE64 = '/icon-512.png';
 export const FEATURE_GRAPHIC_BASE64 = '/feature-graphic.png';
 export const FEATURE_GRAPHIC_EN_BASE64 = '/feature-graphic-en.png';
 
-// Portuguese screenshots
 export const SCREENSHOT_1_BASE64 = '/screenshot-1.png';
 export const SCREENSHOT_2_BASE64 = '/screenshot-2.png';
 export const SCREENSHOT_3_BASE64 = '/screenshot-3.png';
 export const SCREENSHOT_4_BASE64 = '/screenshot-4.png';
 
-// English screenshots for Google Play Store
 export const SCREENSHOT_1_EN_BASE64 = '/screenshot-1-en.png';
 export const SCREENSHOT_2_EN_BASE64 = '/screenshot-2-en.png';
 export const SCREENSHOT_3_EN_BASE64 = '/screenshot-3-en.png';
 export const SCREENSHOT_4_EN_BASE64 = '/screenshot-4-en.png';
 
-export const SCIENCEBIT_LOGO_BASE64 = '/sciencebit-logo-white.png';
+export const SCIENCEBIT_LOGO_BASE64 = '/sciencebit-logo.png';
 export const SCIENCEBIT_LOGO_WHITE_BASE64 = '/sciencebit-logo-white.png';
+
 export const PLAY_STORE_ASSETS_EN_ZIP = '/play-store-assets-en.zip';
+export const PLAY_STORE_ASSETS_PT_ZIP = '/play-store-assets-pt.zip';
 `;
 
   fs.writeFileSync(path.join(libDir, 'iconData.ts'), iconDataContent);
-  console.log('Updated src/lib/iconData.ts with English assets!');
+  console.log('Updated src/lib/iconData.ts with PT and EN assets!');
 }
 
 main().catch(err => {

@@ -43,9 +43,11 @@ export const InstallPwaPrompt: React.FC = () => {
     <div className="fixed top-16 left-4 right-4 md:left-auto md:right-8 md:w-96 z-50 bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border border-sky-500/40 rounded-2xl p-4 shadow-2xl backdrop-blur-xl animate-in slide-in-from-top-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-sky-500 flex items-center justify-center text-xl shrink-0 shadow-md">
-            🌦️
-          </div>
+          <img
+            src="./icon-192.png"
+            alt="Clima PRO - ScienceBit"
+            className="w-10 h-10 rounded-xl shrink-0 shadow-md object-cover"
+          />
           <div>
             <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
               Instalar ClimaPRO no Celular

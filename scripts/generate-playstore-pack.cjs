@@ -92,15 +92,15 @@ function generateFeatureGraphic() {
 
   // App Title
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 54px sans-serif';
-  ctx.fillText('Clima & Radar PRO', 60, 150);
+  ctx.font = 'bold 50px sans-serif';
+  ctx.fillText('Clima PRO - ScienceBit', 60, 150);
 
   // Subtitle
   ctx.fillStyle = '#93c5fd';
   ctx.font = '500 24px sans-serif';
-  ctx.fillText('Previsão Hiperlocal, Radar Doppler & Alertas Severos', 60, 195);
+  ctx.fillText('Previsão Hiperlocal, Mapa de Chuvas & Alertas Severos', 60, 195);
 
-  // Feature pills list
+  // Feature pills list (2x2 clean grid on left so it never overlaps the right weather icon)
   const badges = [
     { text: '⚡ Raios ao Vivo', color: '#38bdf8' },
     { text: '🤖 IA 14 Dias', color: '#a855f7' },
@@ -108,21 +108,27 @@ function generateFeatureGraphic() {
     { text: '🔊 Sirene Tempestade', color: '#ef4444' }
   ];
 
-  let bX = 60;
-  for (const b of badges) {
+  const rowCoords = [
+    { x: 60, y: 235 },
+    { x: 265, y: 235 },
+    { x: 60, y: 292 },
+    { x: 265, y: 292 }
+  ];
+
+  badges.forEach((b, idx) => {
+    const pos = rowCoords[idx];
     ctx.font = 'bold 16px sans-serif';
     const tW = ctx.measureText(b.text).width;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
     ctx.strokeStyle = b.color;
     ctx.lineWidth = 1.5;
-    drawRoundedRect(ctx, bX, 235, tW + 28, 40, 20);
+    drawRoundedRect(ctx, pos.x, pos.y, tW + 28, 40, 20);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(b.text, bX + 14, 260);
-    bX += tW + 42;
-  }
+    ctx.fillText(b.text, pos.x + 14, pos.y + 25);
+  });
 
   // Developer credit
   ctx.fillStyle = '#64748b';
@@ -233,8 +239,8 @@ function createBasePhoneCanvas(topTitle, badgeText, badgeColor = '#38bdf8') {
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 32px sans-serif';
-  ctx.fillText('🌦️ Clima & Radar PRO', 95, 150);
+  ctx.font = 'bold 30px sans-serif';
+  ctx.fillText('🌦️ Clima PRO - ScienceBit', 95, 150);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#38bdf8';
@@ -795,13 +801,13 @@ function generateScreenshot4() {
 
   ctx.fillStyle = '#34d399';
   ctx.font = 'bold 34px sans-serif';
-  ctx.fillText('📱 Boletim Instantâneo para WhatsApp', 105, 1235);
+  ctx.fillText('📱 Boletim Instantâneo para Mensagens', 105, 1235);
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '500 22px sans-serif';
   ctx.fillText('Compartilhe boletins meteorológicos formatados com 1 toque', 105, 1280);
 
-  // WhatsApp Message Preview Box
+  // Message Preview Box
   ctx.fillStyle = '#0f2f24';
   drawRoundedRect(ctx, 105, 1320, width - 210, 340, 24);
   ctx.fill();
@@ -810,12 +816,12 @@ function generateScreenshot4() {
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '600 22px monospace';
-  ctx.fillText('🌦️ *BOLETIM CLIMA & RADAR PRO*', 140, 1375);
+  ctx.fillText('🌦️ *BOLETIM CLIMA PRO - SCIENCEBIT*', 140, 1375);
   ctx.fillText('📍 *Goiânia, GO* • Atualizado agora', 140, 1415);
   ctx.fillText('🌡️ Temp: 28°C (Sensação: 30°C)', 140, 1455);
   ctx.fillText('⚠️ *Alerta:* Pancadas fortes previstas às 16:30h', 140, 1495);
   ctx.fillText('⚡ Raios detectados a 14km da região', 140, 1535);
-  ctx.fillText('📲 Compartilhado via Clima & Radar PRO', 140, 1575);
+  ctx.fillText('📲 Compartilhado via Clima PRO - ScienceBit', 140, 1575);
 
   // WhatsApp Button
   ctx.fillStyle = '#10b981';
@@ -859,24 +865,24 @@ async function packagePlayStoreAssetsZip() {
   // Include Instructions Text
   const readme = `FOTOS E ATIVOS PARA O GOOGLE PLAY STORE
 ===================================================
-Aplicativo: Clima & Radar PRO (com.sciencebit.climaradarpro)
+Aplicativo: Clima PRO - ScienceBit (com.sciencebit.climaradarpro)
 Desenvolvedor: Wilton de Paula Soares Junior / ScienceBit
 Data de Atualização: ${new Date().toLocaleDateString('pt-BR')}
 
 COMO FAZER O UPLOAD NO GOOGLE PLAY CONSOLE:
 ---------------------------------------------------
 1. Acesse https://play.google.com/console
-2. Selecione seu aplicativo 'Clima & Radar PRO'.
-3. No menu lateral, acesse: Presença na loja > Ficha principal da loja (Main store listing).
+2. Selecione seu aplicativo 'Clima PRO - ScienceBit'.
+3. No menu lateral, acesse: Presença na loja > Página "Detalhes do app" principal.
 4. Em 'Recursos gráficos':
    - Ícone do app: envie o 'icon-512.png' (512x512).
    - Gráfico de recursos: envie o 'feature-graphic.png' (1024x500).
    - Capturas de tela de smartphones: envie as fotos na ordem recomendada:
      * screenshot-1.png (Previsão Hiperlocal & IA 14 Dias)
-     * screenshot-2.png (Radar Doppler & Raios ao Vivo PRO)
+     * screenshot-2.png (Mapa de Chuvas & Raios ao Vivo PRO)
      * screenshot-3.png (Índice Agro & Pulverização + Lavagem)
-     * screenshot-4.png (Sirene de Tempestade & Alertas WhatsApp)
-5. Salve as alterações.
+     * screenshot-4.png (Sirene de Tempestade & Boletins)
+5. Salve as alterações e envie para análise.
 ===================================================
 `;
   zip.file('LEIA-ME_PLAY_STORE.txt', readme);

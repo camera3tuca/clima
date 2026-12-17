@@ -75,7 +75,7 @@ export const PlayStoreReviewCard: React.FC<PlayStoreReviewCardProps> = ({ onOpen
           </div>
 
           <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
-            <span>Gostando das previsões do Clima & Radar PRO?</span>
+            <span>Gostando das previsões do Clima PRO - ScienceBit?</span>
             <span className="text-amber-400 text-sm hidden sm:inline">⭐⭐⭐⭐⭐</span>
           </h3>
 

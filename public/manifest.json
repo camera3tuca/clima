@@ -1,7 +1,7 @@
 {
   "id": "com.sciencebit.climaradarpro",
-  "name": "Clima & Radar PRO",
-  "short_name": "Clima & Radar PRO",
+  "name": "Clima PRO - ScienceBit",
+  "short_name": "Clima PRO",
   "description": "Previsão do tempo em tempo real, satélite orbital, radar meteorológico Doppler e alertas inteligentes.",
   "start_url": "/",
   "scope": "/",

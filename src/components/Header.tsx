@@ -101,9 +101,11 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Brand & Location Indicator */}
         <div className="flex items-center justify-between w-full md:w-auto gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-sky-500 flex items-center justify-center shadow-md shadow-orange-500/20">
-              <span className="text-xl">🌦️</span>
-            </div>
+            <img
+              src="./icon-192.png"
+              alt="Clima PRO - ScienceBit"
+              className="w-10 h-10 rounded-xl shadow-md shadow-sky-500/25 object-cover shrink-0"
+            />
             <div>
               <div className="flex items-center gap-2.5">
                 <h1 className="font-bold text-lg text-slate-100 tracking-tight flex items-center gap-1.5">

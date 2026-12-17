@@ -14,7 +14,7 @@ export const SUPPORTED_LANGUAGES: LanguageInfo[] = [
 export const translations: Record<SupportedLanguage, TranslationDictionary> = {
   pt: {
     header: {
-      title: 'Clima & Radar',
+      title: 'Clima',
       proBadge: 'PRO',
       searchPlaceholder: 'Buscar qualquer cidade (ex: São Paulo, Paris, Tóquio)...',
       searchNoResults: 'Nenhuma cidade encontrada para',
@@ -160,7 +160,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       colPressure: 'Pressão',
     },
     rateModal: {
-      title: 'Avalie o Clima & Radar PRO',
+      title: 'Avalie o Clima PRO - ScienceBit',
       subtitle: 'Sua avaliação no Google Play ajuda outros usuários a descobrirem previsões precisas e apoia nosso trabalho!',
       helpText: 'Toque nas estrelas para avaliar nosso aplicativo:',
       rating5praise: 'Excelente! Muito obrigado pelo apoio 🌟',
@@ -176,7 +176,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       rateAppBtn: 'Avaliar App',
       steps: [
         {
-          badge: 'Bem-vindo ao Clima & Radar PRO',
+          badge: 'Bem-vindo ao Clima PRO - ScienceBit',
           title: 'Previsão Hiperlocal em Tempo Real',
           desc: 'Visualize temperatura, sensação térmica, umidade, vento e pressão atualizados constantemente com detecção precisa por GPS ou busca de qualquer cidade do mundo.',
           feature: 'Detecção GPS automática e dados meteorológicos completos',
@@ -208,7 +208,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       ],
     },
     proModal: {
-      title: 'Desbloqueie o Clima & Radar PRO',
+      title: 'Desbloqueie o Clima PRO - ScienceBit',
       subtitle: 'Tenha acesso ilimitado a previsões avançadas, radares sem anúncios e alertas em tempo real.',
       monthly: 'Mensal',
       annual: 'Anual',
@@ -310,7 +310,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
   },
   en: {
     header: {
-      title: 'Weather & Radar',
+      title: 'Clima',
       proBadge: 'PRO',
       searchPlaceholder: 'Search any city (e.g. New York, London, Tokyo)...',
       searchNoResults: 'No city found for',
@@ -456,7 +456,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       colPressure: 'Pressure',
     },
     rateModal: {
-      title: 'Rate Weather & Radar PRO',
+      title: 'Rate Clima PRO - ScienceBit',
       subtitle: 'Your rating on Google Play helps others discover accurate forecasts and supports ongoing updates!',
       helpText: 'Tap the stars to rate our application:',
       rating5praise: 'Outstanding! Thank you so much for your support 🌟',
@@ -472,7 +472,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       rateAppBtn: 'Rate App',
       steps: [
         {
-          badge: 'Welcome to Weather & Radar PRO',
+          badge: 'Welcome to Clima PRO - ScienceBit',
           title: 'Hyperlocal Real-Time Forecasts',
           desc: 'Monitor temperature, feels-like, humidity, wind, and atmospheric pressure updated live with GPS accuracy or global city search.',
           feature: 'Automatic GPS location detection and full weather metrics',
@@ -504,7 +504,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       ],
     },
     proModal: {
-      title: 'Unlock Weather & Radar PRO',
+      title: 'Unlock Clima PRO - ScienceBit',
       subtitle: 'Get unlimited access to advanced forecasts, ad-free Doppler radar, and real-time severe weather alerts.',
       monthly: 'Monthly',
       annual: 'Annual',

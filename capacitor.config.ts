@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.sciencebit.climaradarpro',
-  appName: 'Clima & Radar PRO',
+  appName: 'Clima PRO - ScienceBit',
   webDir: 'dist',
   server: {
     androidScheme: 'https'

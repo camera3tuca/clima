@@ -73,12 +73,14 @@ export const RateAppModal: React.FC<RateAppModalProps> = ({ isOpen, onClose }) =
         <div className="p-6 text-center space-y-5">
           {/* App Branding Badge */}
           <div className="flex flex-col items-center gap-2">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-sky-500 flex items-center justify-center shadow-lg shadow-orange-500/20 text-3xl">
-              🌦️
-            </div>
+            <img
+              src="./icon-192.png"
+              alt="Clima PRO - ScienceBit"
+              className="w-16 h-16 rounded-2xl shadow-lg shadow-sky-500/25 object-cover"
+            />
             <div>
               <h3 className="text-lg font-bold text-slate-100 flex items-center justify-center gap-1.5">
-                <span>Clima & Radar PRO</span>
+                <span>Clima PRO - ScienceBit</span>
                 <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                   PRO
                 </span>

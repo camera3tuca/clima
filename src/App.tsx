@@ -371,7 +371,10 @@ const AppContent: React.FC = () => {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
             <div className="flex items-center gap-2">
-              <span>🌦️ <strong>{t.header.title} {t.header.proBadge}</strong> • v2.5 Global</span>
+              <span className="inline-flex items-center gap-1.5">
+                <img src="./icon-192.png" alt="Clima PRO - ScienceBit" className="w-4 h-4 rounded object-cover" />
+                <strong>{t.header.title} {t.header.proBadge}</strong> • v2.5 Global
+              </span>
               <button
                 onClick={() => setIsPrivacyModalOpen(true)}
                 className="text-slate-400 hover:text-sky-400 underline ml-2 flex items-center gap-1 cursor-pointer"
@@ -408,7 +411,7 @@ const AppContent: React.FC = () => {
                 title="Abrir painel de download do ZIP e arquivos da loja"
                 className="text-slate-500 hover:text-sky-400 hover:underline font-mono text-xs cursor-pointer transition-colors"
               >
-                v1.0.3
+                v1.8
               </button>
             </div>
           </div>

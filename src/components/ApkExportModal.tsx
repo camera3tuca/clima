@@ -270,9 +270,11 @@ export const ApkExportModal: React.FC<ApkExportModalProps> = ({ isOpen, onClose 
         {/* Header */}
         <div className="bg-gradient-to-r from-sky-900/60 via-slate-800 to-indigo-900/60 border-b border-slate-700/60 p-4 sm:p-5 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-sky-500 flex items-center justify-center text-xl shadow-md">
-              🌦️
-            </div>
+            <img
+              src="./icon-192.png"
+              alt="Clima PRO - ScienceBit"
+              className="w-10 h-10 rounded-xl shadow-md object-cover shrink-0"
+            />
             <div>
               <div className="flex items-center gap-2 mb-0.5">
                 <ScienceBitLogo theme="dark" size="sm" />
