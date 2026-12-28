@@ -104,8 +104,8 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
     setStatusNotice({
       type: 'info',
       text: isPt
-        ? 'Abrimos o Clima PRO - ScienceBit no Google Play. O desbloqueio único vitalício é processado com segurança pelo aplicativo Android.'
-        : 'Opened Clima PRO - ScienceBit on Google Play. The lifetime one-time unlock is securely processed in the Android app.',
+        ? 'Abrimos o Clima Pro ScienceBit no Google Play. O desbloqueio único vitalício é processado com segurança pelo aplicativo Android.'
+        : 'Opened Clima Pro ScienceBit on Google Play. The lifetime one-time unlock is securely processed in the Android app.',
     });
   };
 
@@ -317,7 +317,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                     <div className="text-left">
                       <div className="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
                         <Crown className="w-4 h-4 text-amber-400" />
-                        <span>{isPt ? 'Clima & Radar PRO Vitalício' : 'Clima & Radar PRO Lifetime'}</span>
+                        <span>{isPt ? 'Clima Pro ScienceBit Vitalício' : 'Clima Pro ScienceBit Lifetime'}</span>
                       </div>
                       <p className="text-[11px] text-slate-300 mt-0.5">
                         {isPt

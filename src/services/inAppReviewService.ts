@@ -15,7 +15,7 @@ export const PLAY_STORE_MARKET_URL = `market://details?id=${PLAY_STORE_PACKAGE_I
 
 export const SUPPORT_WHATSAPP_PHONE = '5562942632021';
 export const SUPPORT_WHATSAPP_NUMBER_DISPLAY = '(62) 94263-2021';
-export const DEFAULT_WHATSAPP_MESSAGE = 'Eu estou usando o app Clima & Radar';
+export const DEFAULT_WHATSAPP_MESSAGE = 'Eu estou usando o app Clima Pro ScienceBit';
 
 const STORAGE_KEY_REVIEWED = 'google_play_in_app_reviewed';
 const STORAGE_KEY_LAST_PROMPT = 'google_play_review_last_prompt';
@@ -142,8 +142,8 @@ export async function submitRating(stars: number, feedbackNotes?: string): Promi
 
   // Lower rating: send to WhatsApp customer support
   const msg = feedbackNotes?.trim()
-    ? `Olá! Avaliei o app Clima & Radar com ${stars} estrela(s) e gostaria de relatar: ${feedbackNotes}`
-    : `Olá! Estou usando o Clima & Radar e tenho sugestões para melhorar o app antes de avaliar no Google Play.`;
+    ? `Olá! Avaliei o app Clima Pro ScienceBit com ${stars} estrela(s) e gostaria de relatar: ${feedbackNotes}`
+    : `Olá! Estou usando o Clima Pro ScienceBit e tenho sugestões para melhorar o app antes de avaliar no Google Play.`;
 
   openWhatsAppChat(msg);
   return {

@@ -38,7 +38,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <AlertTriangle className="w-7 h-7" />
             </div>
             <h2 className="text-xl font-bold text-slate-100">
-              Clima & Radar PRO
+              Clima Pro ScienceBit
             </h2>
             <p className="text-sm text-slate-400">
               Ocorreu uma instabilidade temporária no carregamento da interface. Clique abaixo para reiniciar com dados seguros.

@@ -222,15 +222,15 @@ export const ApkExportModal: React.FC<ApkExportModalProps> = ({ isOpen, onClose 
       num: 5,
       q_pt: 'Quem é o público-alvo do seu aplicativo?',
       q_en: 'Who is the intended audience for your app?',
-      a_pt: 'O Clima & Radar PRO foi desenvolvido para pessoas que buscam informações meteorológicas precisas e confiáveis, incluindo entusiastas de atividades ao ar livre, viajantes, profissionais da agricultura e motoristas. Ele atende a qualquer pessoa que valorize previsões hiperlocais, análises detalhadas do tempo e recursos avançados de radar para planejar suas atividades.',
-      a_en: 'Clima & Radar PRO is designed for individuals seeking accurate weather information, including outdoor enthusiasts, travelers, and professionals. It serves anyone who values hyperlocal forecasts, detailed weather insights, and advanced radar features for planning their activities.',
+      a_pt: 'O Clima Pro ScienceBit foi desenvolvido para pessoas que buscam informações meteorológicas precisas e confiáveis, incluindo entusiastas de atividades ao ar livre, viajantes, profissionais da agricultura e motoristas. Ele atende a qualquer pessoa que valorize previsões hiperlocais, análises detalhadas do tempo e recursos avançados de radar para planejar suas atividades.',
+      a_en: 'Clima Pro ScienceBit is designed for individuals seeking accurate weather information, including outdoor enthusiasts, travelers, and professionals. It serves anyone who values hyperlocal forecasts, detailed weather insights, and advanced radar features for planning their activities.',
     },
     {
       num: 6,
       q_pt: 'Descreva como seu aplicativo fornece valor aos usuários',
       q_en: 'Describe how your app provides value to the users.',
-      a_pt: 'O Clima & Radar PRO oferece previsões meteorológicas hiperlocais precisas, mapas de satélite em alta definição, radar Doppler ao vivo e alertas inteligentes de tempestades. Os usuários podem gerar boletins meteorológicos compartilháveis para redes sociais e WhatsApp, além de acessar gráficos detalhados, tornando o acompanhamento do clima intuitivo e conveniente.',
-      a_en: 'Clima & Radar PRO offers precise hyperlocal weather forecasts, high-definition satellite maps, live Doppler radar, and smart alerts for impending storms. Users can generate shareable weather bulletins and access detailed graphs, making weather tracking informative and convenient.',
+      a_pt: 'O Clima Pro ScienceBit oferece previsões meteorológicas hiperlocais precisas, mapas de satélite em alta definição, radar Doppler ao vivo e alertas inteligentes de tempestades. Os usuários podem gerar boletins meteorológicos compartilháveis para redes sociais e WhatsApp, além de acessar gráficos detalhados, tornando o acompanhamento do clima intuitivo e conveniente.',
+      a_en: 'Clima Pro ScienceBit offers precise hyperlocal weather forecasts, high-definition satellite maps, live Doppler radar, and smart alerts for impending storms. Users can generate shareable weather bulletins and access detailed graphs, making weather tracking informative and convenient.',
     },
     {
       num: 7,
@@ -272,7 +272,7 @@ export const ApkExportModal: React.FC<ApkExportModalProps> = ({ isOpen, onClose 
           <div className="flex items-center gap-3">
             <img
               src="./icon-192.png"
-              alt="Clima PRO - ScienceBit"
+              alt="Clima Pro ScienceBit"
               className="w-10 h-10 rounded-xl shadow-md object-cover shrink-0"
             />
             <div>
@@ -1201,7 +1201,7 @@ export const ApkExportModal: React.FC<ApkExportModalProps> = ({ isOpen, onClose 
                       </div>
                       <p className="text-xs text-slate-400">
                         {filesLang === 'en' 
-                          ? 'Google Play required promotional banner ("Weather & Radar PRO")' 
+                          ? 'Google Play required promotional banner ("Clima Pro ScienceBit")' 
                           : 'Banner promocional obrigatório do Google Play'}
                       </p>
                     </div>

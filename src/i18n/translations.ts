@@ -160,7 +160,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       colPressure: 'Pressão',
     },
     rateModal: {
-      title: 'Avalie o Clima PRO - ScienceBit',
+      title: 'Avalie o Clima Pro ScienceBit',
       subtitle: 'Sua avaliação no Google Play ajuda outros usuários a descobrirem previsões precisas e apoia nosso trabalho!',
       helpText: 'Toque nas estrelas para avaliar nosso aplicativo:',
       rating5praise: 'Excelente! Muito obrigado pelo apoio 🌟',
@@ -176,7 +176,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       rateAppBtn: 'Avaliar App',
       steps: [
         {
-          badge: 'Bem-vindo ao Clima PRO - ScienceBit',
+          badge: 'Bem-vindo ao Clima Pro ScienceBit',
           title: 'Previsão Hiperlocal em Tempo Real',
           desc: 'Visualize temperatura, sensação térmica, umidade, vento e pressão atualizados constantemente com detecção precisa por GPS ou busca de qualquer cidade do mundo.',
           feature: 'Detecção GPS automática e dados meteorológicos completos',
@@ -208,7 +208,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       ],
     },
     proModal: {
-      title: 'Desbloqueie o Clima PRO - ScienceBit',
+      title: 'Desbloqueie o Clima Pro ScienceBit',
       subtitle: 'Pagamento único vitalício: acesso ilimitado a previsões de 14 dias, radar de raios e alertas em tempo real.',
       monthly: 'Mensal',
       annual: 'Anual',
@@ -279,7 +279,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       sections: [
         {
           heading: '1. Coleta de Localização (GPS)',
-          content: 'O aplicativo Clima & Radar PRO solicita permissão de localização do seu dispositivo estritamente para identificar sua cidade atual e fornecer previsões meteorológicas precisas e dados de radar hiperlocais. Suas coordenadas geográficas jamais são vendidas, compartilhadas ou armazenadas de forma persistente em servidores externos.',
+          content: 'O aplicativo Clima Pro ScienceBit solicita permissão de localização do seu dispositivo estritamente para identificar sua cidade atual e fornecer previsões meteorológicas precisas e dados de radar hiperlocais. Suas coordenadas geográficas jamais são vendidas, compartilhadas ou armazenadas de forma persistente em servidores externos.',
         },
         {
           heading: '2. Dados Meteorológicos',
@@ -456,7 +456,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       colPressure: 'Pressure',
     },
     rateModal: {
-      title: 'Rate Clima PRO - ScienceBit',
+      title: 'Rate Clima Pro ScienceBit',
       subtitle: 'Your rating on Google Play helps others discover accurate forecasts and supports ongoing updates!',
       helpText: 'Tap the stars to rate our application:',
       rating5praise: 'Outstanding! Thank you so much for your support 🌟',
@@ -472,7 +472,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       rateAppBtn: 'Rate App',
       steps: [
         {
-          badge: 'Welcome to Clima PRO - ScienceBit',
+          badge: 'Welcome to Clima Pro ScienceBit',
           title: 'Hyperlocal Real-Time Forecasts',
           desc: 'Monitor temperature, feels-like, humidity, wind, and atmospheric pressure updated live with GPS accuracy or global city search.',
           feature: 'Automatic GPS location detection and full weather metrics',
@@ -504,7 +504,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       ],
     },
     proModal: {
-      title: 'Unlock Clima PRO - ScienceBit',
+      title: 'Unlock Clima Pro ScienceBit',
       subtitle: 'One-time lifetime unlock: unlimited access to 14-day forecasts, lightning radar, and real-time severe weather alerts.',
       monthly: 'Monthly',
       annual: 'Annual',
@@ -575,7 +575,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       sections: [
         {
           heading: '1. Location Access (GPS)',
-          content: 'Weather & Radar PRO requests location permission strictly to identify your local municipality and deliver accurate hyper-local forecasts and radar views. Your geographic coordinates are never sold, transmitted for advertising, or persistently stored on external servers.',
+          content: 'Clima Pro ScienceBit requests location permission strictly to identify your local municipality and deliver accurate hyper-local forecasts and radar views. Your geographic coordinates are never sold, transmitted for advertising, or persistently stored on external servers.',
         },
         {
           heading: '2. Atmospheric Data',
@@ -606,7 +606,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
   },
   es: {
     header: {
-      title: 'Clima & Radar',
+      title: 'Clima Pro ScienceBit',
       proBadge: 'PRO',
       searchPlaceholder: 'Buscar cualquier ciudad (ej: Madrid, Buenos Aires, Tokio)...',
       searchNoResults: 'No se encontraron ciudades para',
@@ -744,7 +744,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       colPressure: 'Presión',
     },
     rateModal: {
-      title: 'Califica Clima & Radar PRO',
+      title: 'Califica Clima Pro ScienceBit',
       subtitle: '¡Tu valoración en Google Play ayuda a que otros descubran pronósticos precisos!',
       helpText: 'Toca las estrellas para calificar la aplicación:',
       rating5praise: '¡Excelente! Muchísimas gracias por el apoyo 🌟',
@@ -760,7 +760,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       rateAppBtn: 'Calificar App',
       steps: [
         {
-          badge: 'Bienvenido a Clima & Radar PRO',
+          badge: 'Bienvenido a Clima Pro ScienceBit',
           title: 'Pronóstico Hiperlocal en Tiempo Real',
           desc: 'Monitorea temperatura, sensación térmica, humedad, viento y presión con detección GPS precisa o búsqueda global.',
           feature: 'Detección automática por GPS y métricas meteorológicas completas',
@@ -792,7 +792,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       ],
     },
     proModal: {
-      title: 'Desbloquea Clima & Radar PRO',
+      title: 'Desbloquea Clima Pro ScienceBit',
       subtitle: 'Pago único vitalicio: acceso ilimitado a pronósticos de 14 días, radar de rayos y alertas en tiempo real.',
       monthly: 'Mensual',
       annual: 'Anual',
@@ -863,7 +863,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       sections: [
         {
           heading: '1. Permiso de Ubicación (GPS)',
-          content: 'Clima & Radar PRO solicita permiso de ubicación únicamente para identificar tu localidad y entregar datos de pronóstico y radar precisos. Tus coordenadas nunca se comercializan ni se guardan en servidores externos.',
+          content: 'Clima Pro ScienceBit solicita permiso de ubicación únicamente para identificar tu localidad y entregar datos de pronóstico y radar precisos. Tus coordenadas nunca se comercializan ni se guardan en servidores externos.',
         },
         {
           heading: '2. Datos Meteorológicos',
@@ -894,7 +894,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
   },
   fr: {
     header: {
-      title: 'Météo & Radar',
+      title: 'Clima Pro ScienceBit',
       proBadge: 'PRO',
       searchPlaceholder: 'Rechercher une ville (ex : Paris, Lyon, Tokyo)...',
       searchNoResults: 'Aucune ville trouvée pour',
@@ -1032,7 +1032,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       colPressure: 'Pression',
     },
     rateModal: {
-      title: 'Notez Météo & Radar PRO',
+      title: 'Notez Clima Pro ScienceBit',
       subtitle: 'Votre avis sur Google Play aide d’autres utilisateurs et soutient nos développements continus !',
       helpText: 'Touchez les étoiles pour attribuer une note :',
       rating5praise: 'Merveilleux ! Merci infiniment pour votre soutien 🌟',
@@ -1048,7 +1048,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       rateAppBtn: 'Noter l’App',
       steps: [
         {
-          badge: 'Bienvenue sur Météo & Radar PRO',
+          badge: 'Bienvenue sur Clima Pro ScienceBit',
           title: 'Prévisions Hyperlocales en Temps Réel',
           desc: 'Suivez la température, le ressenti, l’humidité et le vent avec détection GPS précise ou recherche mondiale.',
           feature: 'Détection GPS automatique et métriques météorologiques complètes',
@@ -1080,7 +1080,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       ],
     },
     proModal: {
-      title: 'Débloquez Météo & Radar PRO',
+      title: 'Débloquez Clima Pro ScienceBit',
       subtitle: 'Paiement unique à vie : accès illimité aux prévisions 14 jours, radar foudre et alertes intempéries.',
       monthly: 'Mensuel',
       annual: 'Annuel',
@@ -1151,7 +1151,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       sections: [
         {
           heading: '1. Autorisation de Localisation (GPS)',
-          content: 'L’application Météo & Radar PRO demande l’accès à la position GPS uniquement pour déterminer votre ville et afficher les conditions météo et radars locaux. Vos coordonnées ne sont jamais vendues ni stockées sur des serveurs distants.',
+          content: 'L’application Clima Pro ScienceBit demande l’accès à la position GPS uniquement pour déterminer votre ville et afficher les conditions météo et radars locaux. Vos coordonnées ne sont jamais vendues ni stockées sur des serveurs distants.',
         },
         {
           heading: '2. Données Atmosphériques',
@@ -1182,7 +1182,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
   },
   de: {
     header: {
-      title: 'Wetter & Radar',
+      title: 'Clima Pro ScienceBit',
       proBadge: 'PRO',
       searchPlaceholder: 'Stadt suchen (z. B. Berlin, Wien, Tokio)...',
       searchNoResults: 'Keine Stadt gefunden für',
@@ -1320,7 +1320,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       colPressure: 'Luftdruck',
     },
     rateModal: {
-      title: 'Wetter & Radar PRO Bewerten',
+      title: 'Clima Pro ScienceBit Bewerten',
       subtitle: 'Ihre Bewertung im Google Play Store hilft anderen und unterstützt neue Funktionen!',
       helpText: 'Tippen Sie auf die Sterne, um die App zu bewerten:',
       rating5praise: 'Hervorragend! Vielen Dank für Ihre Unterstützung 🌟',
@@ -1336,7 +1336,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       rateAppBtn: 'App Bewerten',
       steps: [
         {
-          badge: 'Willkommen bei Wetter & Radar PRO',
+          badge: 'Willkommen bei Clima Pro ScienceBit',
           title: 'Hyperlokale Echtzeit-Vorhersagen',
           desc: 'Behalten Sie Temperatur, gefühlte Werte, Luftfeuchte, Wind und Druck mit genauer Standorterkennung oder weltweiter Suche im Blick.',
           feature: 'Automatische Standorterkennung und vollständige Wetterdaten',
@@ -1368,7 +1368,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       ],
     },
     proModal: {
-      title: 'Wetter & Radar PRO Freischalten',
+      title: 'Clima Pro ScienceBit Freischalten',
       subtitle: 'Einmalzahlung für immer: unbegrenzter Zugriff auf 14-Tage-Vorhersagen, Blitzradar und Echtzeit-Unwetterwarnungen.',
       monthly: 'Monatlich',
       annual: 'Jährlich',
@@ -1470,7 +1470,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
   },
   it: {
     header: {
-      title: 'Meteo & Radar',
+      title: 'Clima Pro ScienceBit',
       proBadge: 'PRO',
       searchPlaceholder: 'Cerca qualsiasi città (es: Roma, Milano, Tokyo)...',
       searchNoResults: 'Nessuna città trovata per',
@@ -1608,7 +1608,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       colPressure: 'Pressione',
     },
     rateModal: {
-      title: 'Valuta Meteo & Radar PRO',
+      title: 'Valuta Clima Pro ScienceBit',
       subtitle: 'La tua recensione su Google Play aiuta gli altri utenti e supporta lo sviluppo dell’app!',
       helpText: 'Tocca le stelle per valutare la nostra applicazione:',
       rating5praise: 'Fantastico! Grazie mille per il supporto 🌟',
@@ -1624,7 +1624,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       rateAppBtn: 'Valuta l’App',
       steps: [
         {
-          badge: 'Benvenuto su Meteo & Radar PRO',
+          badge: 'Benvenuto su Clima Pro ScienceBit',
           title: 'Previsioni Iperlocali in Tempo Reale',
           desc: 'Monitora temperatura, sensazione termica, umidità, vento e pressione con rilevamento GPS accurato o ricerca globale.',
           feature: 'Rilevamento GPS automatico e metriche meteo complete',
@@ -1656,7 +1656,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       ],
     },
     proModal: {
-      title: 'Sblocca Meteo & Radar PRO',
+      title: 'Sblocca Clima Pro ScienceBit',
       subtitle: 'Pagamento unico a vita: accesso illimitato a previsioni a 14 giorni, radar fulmini e allerte meteo.',
       monthly: 'Mensile',
       annual: 'Annuale',
@@ -1758,7 +1758,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
   },
   ja: {
     header: {
-      title: '天気 & レーダー',
+      title: 'Clima Pro ScienceBit',
       proBadge: 'PRO',
       searchPlaceholder: '都市を検索 (例: 東京, 大阪, ロンドン)...',
       searchNoResults: '見つかりませんでした:',
@@ -1896,7 +1896,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       colPressure: '気圧',
     },
     rateModal: {
-      title: '天気 & レーダー PRO を評価',
+      title: 'Clima Pro ScienceBit を評価',
       subtitle: 'Google Playでの星5つのレビューは、今後の機能向上と継続的な開発の大きな支えになります！',
       helpText: '星をタップしてアプリを評価してください:',
       rating5praise: '素晴らしい！応援誠にありがとうございます 🌟',
@@ -1912,7 +1912,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       rateAppBtn: 'アプリを評価',
       steps: [
         {
-          badge: '天気 & レーダー PRO へようこそ',
+          badge: 'Clima Pro ScienceBit へようこそ',
           title: '超地域密着リアルタイム予報',
           desc: 'GPS位置情報または世界中の都市検索で、気温、体感温度、湿度、気圧、風速をリアルタイムに確認できます。',
           feature: '自動GPS測位と総合的な気象指標',
@@ -1944,7 +1944,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       ],
     },
     proModal: {
-      title: '天気 & レーダー PRO をアンロック',
+      title: 'Clima Pro ScienceBit をアンロック',
       subtitle: '買い切り永久ライセンス：14日間拡張予報、雷レーダー、リアルタイム気象警報を無制限に利用可能。',
       monthly: '月額プラン',
       annual: '年額プラン',
@@ -2046,7 +2046,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
   },
   zh: {
     header: {
-      title: '天气 & 雷达',
+      title: 'Clima Pro ScienceBit',
       proBadge: 'PRO',
       searchPlaceholder: '搜索全球城市 (例如: 北京, 上海, 纽约, 伦敦)...',
       searchNoResults: '未找到相关城市:',
@@ -2184,7 +2184,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       colPressure: '气压',
     },
     rateModal: {
-      title: '为 天气 & 雷达 PRO 评分',
+      title: '为 Clima Pro ScienceBit 评分',
       subtitle: '您在 Google Play 上的五星好评将帮助更多人获得精准气象预报，支持我们的持续开发！',
       helpText: '点击星星为应用评分：',
       rating5praise: '非常感谢您的支持与厚爱！🌟',
@@ -2200,7 +2200,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       rateAppBtn: '评价应用',
       steps: [
         {
-          badge: '欢迎使用 天气 & 雷达 PRO',
+          badge: '欢迎使用 Clima Pro ScienceBit',
           title: '超本地实时精准天气预报',
           desc: '依托GPS自动定位与全球城市检索，实时掌握气温、体感、湿度、风力与气压等全方位指标。',
           feature: '自动GPS定位与完整气象观测参数',
@@ -2232,7 +2232,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
       ],
     },
     proModal: {
-      title: '解锁 天气 & 雷达 PRO',
+      title: '解锁 Clima Pro ScienceBit',
       subtitle: '一次性终身买断：无限制尊享14天延伸预报、雷电雷达与实时极端天气警报。',
       monthly: '按月订阅',
       annual: '年度订阅',

@@ -23,7 +23,7 @@ export const GOOGLE_ADS_DATA: Record<'pt' | 'en', GoogleAdsPack> = {
   pt: {
     headlines: [
       { id: 'pt-h1', text: 'Radar Doppler de Chuva Ao Vivo', charCount: 30, maxChars: 30, tip: 'Alto CTR em buscas por radar de chuva' },
-      { id: 'pt-h2', text: 'Clima & Radar PRO ScienceBit', charCount: 28, maxChars: 30, tip: 'Reforça marca e categoria' },
+      { id: 'pt-h2', text: 'Clima Pro ScienceBit ScienceBit', charCount: 28, maxChars: 30, tip: 'Reforça marca e categoria' },
       { id: 'pt-h3', text: 'Alertas de Tempestade e Raios', charCount: 29, maxChars: 30, tip: 'Foco em utilidade imediata' },
       { id: 'pt-h4', text: 'Previsão 14 Dias e Satélite HD', charCount: 30, maxChars: 30, tip: 'Destaca recursos PRO vitalícios' },
       { id: 'pt-h5', text: 'Clima Preciso com Radar Ao Vivo', charCount: 31, maxChars: 30, tip: 'Ideal para pesquisa e Play Store' },
@@ -39,7 +39,7 @@ export const GOOGLE_ADS_DATA: Record<'pt' | 'en', GoogleAdsPack> = {
   en: {
     headlines: [
       { id: 'en-h1', text: 'Live Doppler Rain Radar Map', charCount: 27, maxChars: 30, tip: 'Strong Play Store search intent' },
-      { id: 'en-h2', text: 'Clima & Radar PRO Weather App', charCount: 29, maxChars: 30, tip: 'Brand + core category' },
+      { id: 'en-h2', text: 'Clima Pro ScienceBit Weather App', charCount: 29, maxChars: 30, tip: 'Brand + core category' },
       { id: 'en-h3', text: 'Real-Time Storm & Rain Alerts', charCount: 29, maxChars: 30, tip: 'Urgency & weather safety' },
       { id: 'en-h4', text: '14-Day Forecast & HD Satellite', charCount: 30, maxChars: 30, tip: 'Highlights PRO features' },
       { id: 'en-h5', text: 'Lifetime PRO Weather Unlock', charCount: 27, maxChars: 30, tip: 'No subscription positioning' },
