@@ -670,7 +670,7 @@ export const SatelliteMapSection: React.FC<SatelliteMapSectionProps> = ({
                 ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-lg shadow-amber-500/30 ring-1 ring-amber-300'
                 : 'bg-slate-800/80 text-amber-300 hover:bg-slate-700 border border-amber-500/40'
             }`}
-            title={isProUser ? 'Rastreamento de Raios & Células de Tempestade' : 'Recurso Exclusivo para Assinantes PRO'}
+            title={isProUser ? 'Rastreamento de Raios & Células de Tempestade' : 'Recurso Exclusivo PRO Vitalício'}
           >
             <Zap className="w-3.5 h-3.5 text-amber-400" />
             <span>Raios & Tempestades</span>

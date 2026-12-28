@@ -24,7 +24,7 @@ import {
   PLAY_STORE_APP_URL,
   fetchPlayProducts,
   isNativeAndroidBillingAvailable,
-  openPlayStoreSubscriptions,
+  openPlayStoreOrders,
   purchasePlayPlan,
   restorePlayPurchases
 } from '../services/playBillingService';
@@ -46,7 +46,6 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   const isPt = language.startsWith('pt');
   const isNativeAndroid = isNativeAndroidBillingAvailable();
 
-  const [selectedPlan, setSelectedPlan] = useState<PlanKey>('annual');
   const [storeProducts, setStoreProducts] = useState<Partial<Record<PlanKey, PlayProductInfo>>>({});
   const [isProcessing, setIsProcessing] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
@@ -68,27 +67,14 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
   if (!isOpen) return null;
 
-  const monthlyDisplayPrice = storeProducts.monthly?.formattedPrice || t.proModal.monthlyPrice;
-  const annualDisplayPrice = storeProducts.annual?.formattedPrice || t.proModal.annualPrice;
-  const annualPeriodLabel = storeProducts.annual?.formattedPrice
-    ? (isPt ? '/ano' : '/year')
-    : t.proModal.annualPeriod;
   const lifetimeDisplayPrice = storeProducts.lifetime?.formattedPrice || t.proModal.lifetimePrice;
-  const annualHasTrial = storeProducts.annual?.hasFreeTrial ?? true;
-
-  const selectedPriceLabel =
-    selectedPlan === 'annual'
-      ? (storeProducts.annual?.formattedPrice ? `${annualDisplayPrice}/${isPt ? 'ano' : 'yr'}` : 'R$ 4,90/mês')
-      : selectedPlan === 'monthly'
-        ? `${monthlyDisplayPrice}/${isPt ? 'mês' : 'mo'}`
-        : lifetimeDisplayPrice;
 
   const handlePurchase = async () => {
     setStatusNotice(null);
 
     if (isNativeAndroid) {
       setIsProcessing(true);
-      const outcome = await purchasePlayPlan(selectedPlan);
+      const outcome = await purchasePlayPlan('lifetime');
       setIsProcessing(false);
 
       if (outcome.isPro) {
@@ -118,8 +104,8 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
     setStatusNotice({
       type: 'info',
       text: isPt
-        ? 'Abrimos o Clima PRO - ScienceBit no Google Play. As assinaturas são processadas com segurança pelo aplicativo Android.'
-        : 'Opened Clima PRO - ScienceBit on Google Play. Subscriptions are securely processed in the Android app.',
+        ? 'Abrimos o Clima PRO - ScienceBit no Google Play. O desbloqueio único vitalício é processado com segurança pelo aplicativo Android.'
+        : 'Opened Clima PRO - ScienceBit on Google Play. The lifetime one-time unlock is securely processed in the Android app.',
     });
   };
 
@@ -142,8 +128,8 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
       setStatusNotice({
         type: 'info',
         text: result.error || (isPt
-          ? 'Nenhuma assinatura ativa foi encontrada nesta conta Google Play.'
-          : 'No active subscription was found on this Google Play account.'),
+          ? 'Nenhuma compra PRO vitalícia foi encontrada nesta conta Google Play.'
+          : 'No Lifetime PRO purchase was found on this Google Play account.'),
       });
     }
   };
@@ -183,19 +169,19 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           <div className="text-center space-y-2 pt-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold uppercase tracking-wider">
               <Crown className="w-3.5 h-3.5" />
-              <span>Clima PRO • ScienceBit VIP</span>
+              <span>{isPt ? 'Clima PRO • Licença Vitalícia' : 'Clima PRO • Lifetime License'}</span>
             </div>
 
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               {isProUser
-                ? (isPt ? 'Você é um Assinante VIP!' : 'You Are an Active VIP!')
-                : (isPt ? 'Desbloqueie o Máximo do Clima' : 'Unlock the Ultimate Weather Experience')
+                ? (isPt ? 'Acesso PRO Vitalício Ativo!' : 'Lifetime PRO Unlocked!')
+                : (isPt ? 'Desbloqueie o Clima PRO Para Sempre' : 'Unlock Clima PRO Forever')
               }
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
               {isPt
-                ? 'Previsão estendida de 14 dias com IA, radar de raios e ventos, alarme sonoro de tempestade e zero anúncios.'
-                : '14-Day AI forecasts, lightning & wind radar layers, storm sirens, and 100% ad-free experience.'
+                ? 'Pagamento único, sem mensalidades: previsão estendida de 14 dias com IA, radar de raios, índices agrícolas e sirene de tempestade.'
+                : 'One-time purchase, no subscriptions: 14-day AI forecasts, lightning radar layer, crop indices, and emergency storm siren.'
               }
             </p>
           </div>
@@ -208,23 +194,23 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                   <Check className="w-6 h-6" />
                 </div>
                 <h4 className="font-bold text-emerald-300 text-base">
-                  {isPt ? 'Plano PRO Ativo • Todos os Recursos Liberados' : 'PRO Plan Active • All Features Unlocked'}
+                  {isPt ? 'Licença PRO Vitalícia Ativa • Tudo Liberado' : 'Lifetime PRO Active • All Features Unlocked'}
                 </h4>
                 <p className="text-xs text-slate-300 max-w-sm mx-auto">
                   {isPt
-                    ? 'Você tem acesso irrestrito ao radar de raios, previsão de 14 dias, índices de lavoura e alertas sonoros.'
-                    : 'You have full access to lightning radar, 14-day AI models, agro metrics, and emergency sirens.'
+                    ? 'Você tem acesso permanente ao radar de raios, previsão de 14 dias, índices de lavoura e alertas sonoros — sem cobranças mensais.'
+                    : 'You have permanent access to lightning radar, 14-day AI models, agro metrics, and emergency sirens — with zero recurring fees.'
                   }
                 </p>
               </div>
 
               <div className="flex flex-col gap-2 pt-1">
                 <button
-                  onClick={openPlayStoreSubscriptions}
+                  onClick={openPlayStoreOrders}
                   className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
-                  <span>{isPt ? 'Gerenciar Assinatura no Google Play' : 'Manage Subscription on Google Play'}</span>
+                  <span>{isPt ? 'Ver Histórico de Compras no Google Play' : 'View Purchase History on Google Play'}</span>
                 </button>
 
                 {!isNativeAndroid && (
@@ -310,77 +296,43 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                   <div className="flex items-center justify-between text-slate-200">
                     <span className="flex items-center gap-2">
                       <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
-                      <span>{isPt ? 'Anúncios Comerciais' : 'Commercial Ads'}</span>
+                      <span>{isPt ? 'Tipo de Licença' : 'License Type'}</span>
                     </span>
                     <div className="flex items-center gap-6 text-[11px]">
-                      <span className="text-slate-400">{isPt ? 'Com Banners' : 'With Ads'}</span>
-                      <strong className="text-emerald-400">100% {isPt ? 'Livre' : 'Ad-Free'}</strong>
+                      <span className="text-slate-400">{isPt ? 'Básico' : 'Basic'}</span>
+                      <strong className="text-emerald-400">{isPt ? 'Vitalícia' : 'Lifetime'}</strong>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Pricing Selector */}
+              {/* Single One-Time Lifetime Offer Card */}
               <div className="space-y-3">
-                <div className="grid grid-cols-3 gap-2.5">
-                  {/* Monthly */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPlan('monthly')}
-                    className={`p-3 rounded-2xl border text-center transition-all flex flex-col items-center justify-between cursor-pointer ${
-                      selectedPlan === 'monthly'
-                        ? 'bg-amber-500/10 border-amber-500 ring-2 ring-amber-500/20'
-                        : 'bg-slate-800/40 border-slate-700/60 hover:border-slate-600'
-                    }`}
-                  >
-                    <span className="text-[11px] font-semibold text-slate-400">{t.proModal.monthly}</span>
-                    <div className="my-1">
-                      <span className="text-base font-bold text-white">{monthlyDisplayPrice}</span>
-                      <span className="text-[10px] text-slate-500 block">{isPt ? '/mês' : '/mo'}</span>
-                    </div>
-                    <span className="text-[9px] text-slate-400">Google Play</span>
-                  </button>
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-yellow-500/10 border-2 border-amber-400/70 shadow-lg shadow-amber-500/10 relative">
+                  <div className="absolute -top-2.5 left-4 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold text-[10px] px-2.5 py-0.5 rounded-full shadow-sm uppercase tracking-wide">
+                    {isPt ? 'Pagamento Único • Sem Mensalidade' : 'One-Time Payment • No Subscription'}
+                  </div>
 
-                  {/* Annual (Best value) */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPlan('annual')}
-                    className={`p-3 rounded-2xl border text-center transition-all flex flex-col items-center justify-between relative cursor-pointer ${
-                      selectedPlan === 'annual'
-                        ? 'bg-gradient-to-b from-amber-500/20 to-amber-600/10 border-amber-400 ring-2 ring-amber-400/30'
-                        : 'bg-slate-800/40 border-slate-700/60 hover:border-slate-600'
-                    }`}
-                  >
-                    <div className="absolute -top-2.5 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold text-[9px] px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap">
-                      {annualHasTrial
-                        ? (isPt ? '3 Dias Grátis • -50%' : '3 Days Free • -50%')
-                        : (isPt ? 'Mais Popular • -50%' : 'Best Value • -50%')}
+                  <div className="flex items-center justify-between gap-4 pt-1">
+                    <div className="text-left">
+                      <div className="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
+                        <Crown className="w-4 h-4 text-amber-400" />
+                        <span>{isPt ? 'Clima & Radar PRO Vitalício' : 'Clima & Radar PRO Lifetime'}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-300 mt-0.5">
+                        {isPt
+                          ? 'Pague uma única vez no Google Play e use para sempre em sua conta.'
+                          : 'Pay once on Google Play and keep every PRO module unlocked forever.'}
+                      </p>
                     </div>
-                    <span className="text-[11px] font-semibold text-amber-300">{t.proModal.annual}</span>
-                    <div className="my-1">
-                      <span className="text-base font-bold text-white">{annualDisplayPrice}</span>
-                      <span className="text-[10px] text-slate-400 block">{annualPeriodLabel}</span>
-                    </div>
-                    <span className="text-[9px] text-emerald-400 font-semibold">{isPt ? 'Economia 50%' : 'Save 50%'}</span>
-                  </button>
 
-                  {/* Lifetime */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPlan('lifetime')}
-                    className={`p-3 rounded-2xl border text-center transition-all flex flex-col items-center justify-between cursor-pointer ${
-                      selectedPlan === 'lifetime'
-                        ? 'bg-amber-500/10 border-amber-500 ring-2 ring-amber-500/20'
-                        : 'bg-slate-800/40 border-slate-700/60 hover:border-slate-600'
-                    }`}
-                  >
-                    <span className="text-[11px] font-semibold text-slate-400">{t.proModal.lifetime}</span>
-                    <div className="my-1">
-                      <span className="text-base font-bold text-white">{lifetimeDisplayPrice}</span>
-                      <span className="text-[10px] text-slate-500 block">{t.proModal.lifetimePeriod}</span>
+                    <div className="text-right shrink-0">
+                      <span className="text-2xl font-black text-amber-300 block leading-none">{lifetimeDisplayPrice}</span>
+                      <span className="text-[10px] text-emerald-400 font-semibold uppercase tracking-wide">
+                        {t.proModal.lifetimePeriod}
+                      </span>
                     </div>
-                    <span className="text-[9px] text-amber-400 font-semibold">{isPt ? 'Para Sempre' : 'Lifetime'}</span>
-                  </button>
+                  </div>
                 </div>
 
                 {/* Primary Google Play Purchase Button */}
@@ -399,8 +351,8 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                       <Crown className="w-4 h-4" />
                       <span>
                         {isPt
-                          ? `Assinar Versão PRO no Google Play (${selectedPriceLabel})`
-                          : `Subscribe to PRO on Google Play (${selectedPriceLabel})`}
+                          ? `Desbloquear PRO Vitalício (${lifetimeDisplayPrice})`
+                          : `Unlock Lifetime PRO (${lifetimeDisplayPrice})`}
                       </span>
                     </>
                   )}
@@ -417,7 +369,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                     <span>
                       {isRestoring
                         ? (isPt ? 'Verificando no Google Play...' : 'Checking Google Play...')
-                        : (isPt ? 'Já sou assinante • Restaurar compras' : 'Already subscribed? Restore purchases')}
+                        : (isPt ? 'Já comprei • Restaurar acesso PRO' : 'Already purchased? Restore PRO access')}
                     </span>
                   </button>
                 ) : (
@@ -452,7 +404,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                 <div className="text-center space-y-1">
                   <p className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
                     <Lock className="w-3 h-3 text-slate-400" />
-                    <span>{isPt ? 'Pagamento seguro Google Play (Pix ou Cartão) • Cancele quando quiser' : 'Secure Google Play billing • Cancel anytime in 1 tap'}</span>
+                    <span>{isPt ? 'Compra única segura no Google Play (Pix ou Cartão) • Sem cobranças recorrentes' : 'Secure one-time purchase on Google Play • No recurring charges'}</span>
                   </p>
                 </div>
               </div>
@@ -461,7 +413,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
           {showSuccess && (
             <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs font-bold text-center animate-bounce">
-              {isPt ? '🎉 Parabéns! Sua assinatura PRO foi ativada com sucesso!' : '🎉 Congratulations! Your PRO subscription is active!'}
+              {isPt ? '🎉 Parabéns! Seu acesso PRO vitalício foi ativado com sucesso!' : '🎉 Congratulations! Your Lifetime PRO access is now active!'}
             </div>
           )}
         </div>

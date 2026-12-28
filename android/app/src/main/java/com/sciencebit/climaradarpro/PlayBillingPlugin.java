@@ -29,17 +29,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @CapacitorPlugin(name = "PlayBilling")
 public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListener {
 
-    private static final String SUBSCRIPTION_PRODUCT_ID = "clima_radar_pro";
     private static final String LIFETIME_PRODUCT_ID = "clima_radar_vitalicio";
 
-    private static final Set<String> ALLOWED_SUBS = Collections.unmodifiableSet(
-        new HashSet<>(Collections.singletonList(SUBSCRIPTION_PRODUCT_ID))
-    );
     private static final Set<String> ALLOWED_INAPP = Collections.unmodifiableSet(
         new HashSet<>(Collections.singletonList(LIFETIME_PRODUCT_ID))
     );
@@ -60,7 +55,6 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
         }
         PendingPurchasesParams pendingPurchasesParams = PendingPurchasesParams.newBuilder()
             .enableOneTimeProducts()
-            .enablePrepaidPlans()
             .build();
 
         billingClient = BillingClient.newBuilder(getContext())
@@ -98,67 +92,6 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
     @PluginMethod
     public void getProducts(PluginCall call) {
         ensureConnected(() -> {
-            JSObject result = new JSObject();
-            JSArray productsArray = new JSArray();
-            AtomicInteger remaining = new AtomicInteger(2);
-
-            Runnable finishIfDone = () -> {
-                if (remaining.decrementAndGet() == 0) {
-                    result.put("products", productsArray);
-                    call.resolve(result);
-                }
-            };
-
-            // 1. Query Subscriptions (clima_radar_pro)
-            QueryProductDetailsParams subsParams = QueryProductDetailsParams.newBuilder()
-                .setProductList(Collections.singletonList(
-                    QueryProductDetailsParams.Product.newBuilder()
-                        .setProductId(SUBSCRIPTION_PRODUCT_ID)
-                        .setProductType(BillingClient.ProductType.SUBS)
-                        .build()
-                ))
-                .build();
-
-            billingClient.queryProductDetailsAsync(subsParams, (billingResult, productDetailsList) -> {
-                if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && productDetailsList != null) {
-                    for (ProductDetails details : productDetailsList) {
-                        cachedProductDetails.put(details.getProductId(), details);
-                        List<ProductDetails.SubscriptionOfferDetails> offers = details.getSubscriptionOfferDetails();
-                        if (offers != null) {
-                            Map<String, ProductDetails.SubscriptionOfferDetails> bestOfferByBasePlan = new HashMap<>();
-                            for (ProductDetails.SubscriptionOfferDetails offer : offers) {
-                                String basePlanId = offer.getBasePlanId();
-                                // Prefer offer with offerId (e.g., 3-day free trial) over plain base plan
-                                if (!bestOfferByBasePlan.containsKey(basePlanId) || offer.getOfferId() != null) {
-                                    bestOfferByBasePlan.put(basePlanId, offer);
-                                }
-                            }
-                            for (ProductDetails.SubscriptionOfferDetails offer : bestOfferByBasePlan.values()) {
-                                JSObject item = new JSObject();
-                                item.put("productId", details.getProductId());
-                                item.put("productType", "subs");
-                                item.put("basePlanId", offer.getBasePlanId());
-                                item.put("offerId", offer.getOfferId());
-                                item.put("offerToken", offer.getOfferToken());
-                                item.put("title", details.getTitle());
-                                item.put("description", details.getDescription());
-
-                                List<ProductDetails.PricingPhase> phases = offer.getPricingPhases().getPricingPhaseList();
-                                if (!phases.isEmpty()) {
-                                    ProductDetails.PricingPhase recurringPhase = phases.get(phases.size() - 1);
-                                    item.put("formattedPrice", recurringPhase.getFormattedPrice());
-                                    item.put("billingPeriod", recurringPhase.getBillingPeriod());
-                                    item.put("hasFreeTrial", phases.get(0).getPriceAmountMicros() == 0L);
-                                }
-                                productsArray.put(item);
-                            }
-                        }
-                    }
-                }
-                finishIfDone.run();
-            });
-
-            // 2. Query One-Time In-App Products (clima_radar_vitalicio)
             QueryProductDetailsParams inappParams = QueryProductDetailsParams.newBuilder()
                 .setProductList(Collections.singletonList(
                     QueryProductDetailsParams.Product.newBuilder()
@@ -169,6 +102,8 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 .build();
 
             billingClient.queryProductDetailsAsync(inappParams, (billingResult, productDetailsList) -> {
+                JSObject result = new JSObject();
+                JSArray productsArray = new JSArray();
                 if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && productDetailsList != null) {
                     for (ProductDetails details : productDetailsList) {
                         cachedProductDetails.put(details.getProductId(), details);
@@ -184,25 +119,23 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                         productsArray.put(item);
                     }
                 }
-                finishIfDone.run();
+                result.put("products", productsArray);
+                call.resolve(result);
             });
         }, call);
     }
 
     @PluginMethod
     public void purchase(PluginCall call) {
-        String productId = call.getString("productId");
-        String productType = call.getString("productType", "subs");
-        String basePlanId = call.getString("basePlanId");
+        String productId = call.getString("productId", LIFETIME_PRODUCT_ID);
+        String productType = call.getString("productType", "inapp");
 
         if (productId == null || productId.trim().isEmpty()) {
             call.reject("productId obrigatório.");
             return;
         }
 
-        boolean isSubs = "subs".equals(productType);
-        boolean isInApp = "inapp".equals(productType);
-        if ((isSubs && !ALLOWED_SUBS.contains(productId)) || (isInApp && !ALLOWED_INAPP.contains(productId)) || (!isSubs && !isInApp)) {
+        if (!"inapp".equals(productType) || !ALLOWED_INAPP.contains(productId)) {
             call.reject("Produto inválido ou não permitido.");
             return;
         }
@@ -217,7 +150,7 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 .setProductList(Collections.singletonList(
                     QueryProductDetailsParams.Product.newBuilder()
                         .setProductId(productId)
-                        .setProductType(isSubs ? BillingClient.ProductType.SUBS : BillingClient.ProductType.INAPP)
+                        .setProductType(BillingClient.ProductType.INAPP)
                         .build()
                 ))
                 .build();
@@ -227,7 +160,7 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                     || productDetailsList == null
                     || productDetailsList.isEmpty()) {
                     call.reject(
-                        "Plano ainda não publicado ou indisponível no Google Play.",
+                        "Produto único ainda não publicado ou indisponível no Google Play.",
                         "PRODUCT_NOT_FOUND"
                     );
                     return;
@@ -236,28 +169,10 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 ProductDetails details = productDetailsList.get(0);
                 cachedProductDetails.put(details.getProductId(), details);
 
-                BillingFlowParams.ProductDetailsParams.Builder productBuilder =
-                    BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details);
-
-                if (isSubs) {
-                    String selectedOfferToken = null;
-                    List<ProductDetails.SubscriptionOfferDetails> offers = details.getSubscriptionOfferDetails();
-                    if (offers != null) {
-                        for (ProductDetails.SubscriptionOfferDetails offer : offers) {
-                            if (basePlanId == null || basePlanId.equals(offer.getBasePlanId())) {
-                                // Prefer offer with trial/intro offerId if eligible
-                                if (selectedOfferToken == null || offer.getOfferId() != null) {
-                                    selectedOfferToken = offer.getOfferToken();
-                                }
-                            }
-                        }
-                    }
-                    if (selectedOfferToken == null) {
-                        call.reject("Plano base não encontrado no Google Play Console.", "BASE_PLAN_NOT_FOUND");
-                        return;
-                    }
-                    productBuilder.setOfferToken(selectedOfferToken);
-                }
+                BillingFlowParams.ProductDetailsParams productDetailsParams =
+                    BillingFlowParams.ProductDetailsParams.newBuilder()
+                        .setProductDetails(details)
+                        .build();
 
                 Activity activity = getActivity();
                 if (activity == null) {
@@ -266,7 +181,7 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 }
 
                 BillingFlowParams flowParams = BillingFlowParams.newBuilder()
-                    .setProductDetailsParamsList(Collections.singletonList(productBuilder.build()))
+                    .setProductDetailsParamsList(Collections.singletonList(productDetailsParams))
                     .build();
 
                 pendingPurchaseCall = call;
@@ -291,23 +206,16 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
     public void restorePurchases(PluginCall call) {
         ensureConnected(() -> {
             List<String> activeProducts = Collections.synchronizedList(new ArrayList<>());
-            AtomicInteger remaining = new AtomicInteger(2);
-
-            Runnable finishIfDone = () -> {
-                if (remaining.decrementAndGet() == 0) {
-                    JSObject result = new JSObject();
-                    result.put("isPro", !activeProducts.isEmpty());
-                    JSArray arr = new JSArray();
-                    for (String p : activeProducts) {
-                        arr.put(p);
-                    }
-                    result.put("activeProducts", arr);
-                    call.resolve(result);
+            queryActiveByType(BillingClient.ProductType.INAPP, activeProducts, () -> {
+                JSObject result = new JSObject();
+                result.put("isPro", !activeProducts.isEmpty());
+                JSArray arr = new JSArray();
+                for (String p : activeProducts) {
+                    arr.put(p);
                 }
-            };
-
-            queryActiveByType(BillingClient.ProductType.SUBS, activeProducts, finishIfDone);
-            queryActiveByType(BillingClient.ProductType.INAPP, activeProducts, finishIfDone);
+                result.put("activeProducts", arr);
+                call.resolve(result);
+            });
         }, call);
     }
 
@@ -321,7 +229,7 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 for (Purchase purchase : purchases) {
                     if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
                         for (String pid : purchase.getProducts()) {
-                            if (ALLOWED_SUBS.contains(pid) || ALLOWED_INAPP.contains(pid)) {
+                            if (ALLOWED_INAPP.contains(pid)) {
                                 activeProducts.add(pid);
                                 acknowledgeIfNeeded(purchase, null);
                             }
@@ -344,7 +252,7 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
                     boolean validProduct = false;
                     for (String pid : purchase.getProducts()) {
-                        if (ALLOWED_SUBS.contains(pid) || ALLOWED_INAPP.contains(pid)) {
+                        if (ALLOWED_INAPP.contains(pid)) {
                             validProduct = true;
                             break;
                         }

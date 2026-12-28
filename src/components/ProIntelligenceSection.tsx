@@ -214,7 +214,7 @@ export const ProIntelligenceSection: React.FC<ProIntelligenceSectionProps> = ({
                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                   : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
               }`}>
-                {isProUser ? (isPt ? '👑 Assinante VIP' : '👑 VIP Active') : 'Exclusivo PRO'}
+                {isProUser ? (isPt ? '👑 PRO Vitalício' : '👑 Lifetime PRO') : 'Exclusivo PRO'}
               </span>
             </div>
             <p className="text-xs text-slate-400">
@@ -313,8 +313,8 @@ export const ProIntelligenceSection: React.FC<ProIntelligenceSectionProps> = ({
             
             <p className="text-xs sm:text-sm text-slate-300 max-w-md mb-4 leading-relaxed">
               {isPt
-                ? 'Assinantes PRO têm acesso exclusivo à previsão estendida de 14 dias, cálculo de risco para lavoura, score para esportes ao ar livre e alarme sonoro de tempestade.'
-                : 'PRO subscribers gain exclusive access to 14-day extended outlooks, crop spraying risk scores, outdoor sports suitability, and severe storm radar alarms.'
+                ? 'Pague uma única vez para ter acesso vitalício à previsão estendida de 14 dias, cálculo de risco para lavoura, score para esportes ao ar livre e alarme sonoro de tempestade.'
+                : 'Pay once for lifetime access to 14-day extended outlooks, crop spraying risk scores, outdoor sports suitability, and severe storm radar alarms.'
               }
             </p>
 
@@ -324,14 +324,14 @@ export const ProIntelligenceSection: React.FC<ProIntelligenceSectionProps> = ({
                 className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-amber-500/30 flex items-center gap-2 cursor-pointer transition-all active:scale-95"
               >
                 <Crown className="w-4 h-4" />
-                <span>{isPt ? 'Experimentar Grátis por 3 Dias' : 'Try Free for 3 Days'}</span>
+                <span>{isPt ? 'Desbloquear PRO Vitalício' : 'Unlock Lifetime PRO'}</span>
               </button>
 
               <button
                 onClick={onOpenProModal}
                 className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition-colors cursor-pointer"
               >
-                {isPt ? 'Ver Planos (A partir de R$ 4,90/mês)' : 'View Plans (From $0.99/mo)'}
+                {isPt ? 'Pagamento Único • Sem Mensalidade' : 'One-Time Payment • No Subscription'}
               </button>
             </div>
           </div>

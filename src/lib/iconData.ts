@@ -1,0 +1,14 @@
+export const ICON_512_BASE64 = '/icon-512.png';
+export const FEATURE_GRAPHIC_BASE64 = '/feature-graphic.png';
+export const FEATURE_GRAPHIC_EN_BASE64 = '/feature-graphic-en.png';
+export const SCREENSHOT_1_BASE64 = '/screenshot-1.png';
+export const SCREENSHOT_2_BASE64 = '/screenshot-2.png';
+export const SCREENSHOT_3_BASE64 = '/screenshot-3.png';
+export const SCREENSHOT_4_BASE64 = '/screenshot-4.png';
+export const SCREENSHOT_1_EN_BASE64 = '/screenshot-1-en.png';
+export const SCREENSHOT_2_EN_BASE64 = '/screenshot-2-en.png';
+export const SCREENSHOT_3_EN_BASE64 = '/screenshot-3-en.png';
+export const SCREENSHOT_4_EN_BASE64 = '/screenshot-4-en.png';
+export const SCIENCEBIT_LOGO_BASE64 = '/sciencebit-logo.png';
+export const PLAY_STORE_ASSETS_EN_ZIP = '/play-store-assets-en.zip';
+export const PLAY_STORE_ASSETS_PT_ZIP = '/play-store-assets-pt.zip';
