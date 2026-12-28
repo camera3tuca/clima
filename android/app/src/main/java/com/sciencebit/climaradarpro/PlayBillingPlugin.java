@@ -14,6 +14,7 @@ import com.android.billingclient.api.ProductDetails;
 import com.android.billingclient.api.Purchase;
 import com.android.billingclient.api.PurchasesUpdatedListener;
 import com.android.billingclient.api.QueryProductDetailsParams;
+import com.android.billingclient.api.QueryProductDetailsResult;
 import com.android.billingclient.api.QueryPurchasesParams;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -60,6 +61,7 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
         billingClient = BillingClient.newBuilder(getContext())
             .setListener(this)
             .enablePendingPurchases(pendingPurchasesParams)
+            .enableAutoServiceReconnection()
             .build();
     }
 
@@ -84,9 +86,18 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
 
             @Override
             public void onBillingServiceDisconnected() {
-                // Next call will automatically reconnect via ensureConnected
+                // Auto reconnection is enabled on BillingClient 8.0+
             }
         });
+    }
+
+    @Nullable
+    private ProductDetails.OneTimePurchaseOfferDetails resolveOneTimeOffer(@NonNull ProductDetails details) {
+        List<ProductDetails.OneTimePurchaseOfferDetails> offerList = details.getOneTimePurchaseOfferDetailsList();
+        if (offerList != null && !offerList.isEmpty()) {
+            return offerList.get(0);
+        }
+        return details.getOneTimePurchaseOfferDetails();
     }
 
     @PluginMethod
@@ -101,13 +112,14 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 ))
                 .build();
 
-            billingClient.queryProductDetailsAsync(inappParams, (billingResult, productDetailsList) -> {
+            billingClient.queryProductDetailsAsync(inappParams, (BillingResult billingResult, QueryProductDetailsResult queryResult) -> {
                 JSObject result = new JSObject();
                 JSArray productsArray = new JSArray();
+                List<ProductDetails> productDetailsList = queryResult != null ? queryResult.getProductDetailsList() : null;
                 if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && productDetailsList != null) {
                     for (ProductDetails details : productDetailsList) {
                         cachedProductDetails.put(details.getProductId(), details);
-                        ProductDetails.OneTimePurchaseOfferDetails oneTime = details.getOneTimePurchaseOfferDetails();
+                        ProductDetails.OneTimePurchaseOfferDetails oneTime = resolveOneTimeOffer(details);
                         JSObject item = new JSObject();
                         item.put("productId", details.getProductId());
                         item.put("productType", "inapp");
@@ -155,7 +167,8 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 ))
                 .build();
 
-            billingClient.queryProductDetailsAsync(params, (billingResult, productDetailsList) -> {
+            billingClient.queryProductDetailsAsync(params, (BillingResult billingResult, QueryProductDetailsResult queryResult) -> {
+                List<ProductDetails> productDetailsList = queryResult != null ? queryResult.getProductDetailsList() : null;
                 if (billingResult.getResponseCode() != BillingClient.BillingResponseCode.OK
                     || productDetailsList == null
                     || productDetailsList.isEmpty()) {
@@ -169,10 +182,14 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 ProductDetails details = productDetailsList.get(0);
                 cachedProductDetails.put(details.getProductId(), details);
 
-                BillingFlowParams.ProductDetailsParams productDetailsParams =
+                BillingFlowParams.ProductDetailsParams.Builder productBuilder =
                     BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(details)
-                        .build();
+                        .setProductDetails(details);
+
+                ProductDetails.OneTimePurchaseOfferDetails oneTime = resolveOneTimeOffer(details);
+                if (oneTime != null && oneTime.getOfferToken() != null && !oneTime.getOfferToken().isEmpty()) {
+                    productBuilder.setOfferToken(oneTime.getOfferToken());
+                }
 
                 Activity activity = getActivity();
                 if (activity == null) {
@@ -181,7 +198,7 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 }
 
                 BillingFlowParams flowParams = BillingFlowParams.newBuilder()
-                    .setProductDetailsParamsList(Collections.singletonList(productDetailsParams))
+                    .setProductDetailsParamsList(Collections.singletonList(productBuilder.build()))
                     .build();
 
                 pendingPurchaseCall = call;
